@@ -2,5 +2,7 @@
   "name": "PDFCraft Studio",
   "description": "Local-first PDF manipulation, merging, page organization, and file management workspace with Portuguese (BR), English (US), and Korean support.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

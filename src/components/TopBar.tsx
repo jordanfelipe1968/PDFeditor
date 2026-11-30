@@ -23,10 +23,16 @@ export function TopBar({
 }: TopBarProps) {
   const viewLabel = (() => {
     switch (activeView) {
+      case 'editor':
+        return t(locale, 'navEditor');
       case 'merge':
         return t(locale, 'navMerge');
       case 'organize':
         return t(locale, 'navOrganize');
+      case 'docx':
+        return t(locale, 'navDocx');
+      case 'ocr':
+        return t(locale, 'navOcr');
       case 'stamp':
         return t(locale, 'navStamp');
       case 'viewer':

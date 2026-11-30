@@ -2,10 +2,76 @@ export type Locale = 'pt-BR' | 'en-US' | 'ko-KO';
 
 export type WorkspaceView =
   | 'dashboard'
+  | 'editor'
   | 'merge'
   | 'organize'
+  | 'docx'
+  | 'ocr'
   | 'stamp'
   | 'viewer';
+
+export type EditorToolMode =
+  | 'select'
+  | 'text'
+  | 'whiteout'
+  | 'image'
+  | 'freehand'
+  | 'link'
+  | 'form-text'
+  | 'form-checkbox'
+  | 'form-dropdown'
+  | 'highlight'
+  | 'note'
+  | 'shape';
+
+export type ShapeKind = 'rect' | 'ellipse';
+
+export interface NormalizedPoint {
+  x: number; // 0..1 relative to page width
+  y: number; // 0..1 relative to page height (top-down)
+}
+
+export interface PdfEditorAnnotation {
+  id: string;
+  pageNumber: number; // 1-based
+  type:
+    | 'text'
+    | 'whiteout'
+    | 'image'
+    | 'freehand'
+    | 'link'
+    | 'form-text'
+    | 'form-checkbox'
+    | 'form-dropdown'
+    | 'highlight'
+    | 'note'
+    | 'shape';
+  x: number; // 0..1 top-left X
+  y: number; // 0..1 top-left Y
+  width: number; // 0..1
+  height: number; // 0..1
+  text?: string;
+  fontSize?: number;
+  bold?: boolean;
+  color?: string; // hex #RRGGBB
+  strokeWidth?: number;
+  points?: NormalizedPoint[]; // for freehand
+  imageDataUrl?: string; // data:image/png;base64,... or image/jpeg
+  url?: string; // for link
+  fieldName?: string; // for form fields
+  options?: string[]; // for form-dropdown
+  checked?: boolean; // for form-checkbox
+  shapeKind?: ShapeKind;
+}
+
+export interface EditableRichDoc {
+  title: string;
+  author: string;
+  content: string; // clean multi-paragraph text with # headings and - bullets
+  sourceName?: string;
+}
+
+export type OcrLanguageCode = 'por' | 'eng' | 'kor';
 
 export type SortField = 'updatedAt' | 'name' | 'size' | 'pageCount';
 export type SortDirection = 'asc' | 'desc';

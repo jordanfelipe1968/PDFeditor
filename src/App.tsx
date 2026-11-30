@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import type {
+  EditableRichDoc,
   Locale,
   ManagedPdfFile,
   MergeSourceItem,
@@ -39,6 +40,9 @@ import { MergeStudio } from './components/MergeStudio';
 import { PageOrganizer } from './components/PageOrganizer';
 import { StampMetadataTool } from './components/StampMetadataTool';
 import { PdfViewer } from './components/PdfViewer';
+import { PdfEditorStudio } from './components/PdfEditorStudio';
+import { DocxStudio } from './components/DocxStudio';
+import { OcrStudio } from './components/OcrStudio';
 
 export default function App() {
   const [locale, setLocale] = useState<Locale>(() => loadSavedLocale());
@@ -48,6 +52,11 @@ export default function App() {
   const [folders, setFolders] = useState<PdfFolder[]>(SYSTEM_FOLDERS);
   const [activeFileId, setActiveFileId] = useState<string | null>(null);
   const [mergeQueue, setMergeQueue] = useState<MergeSourceItem[]>([]);
+  const [docDraft, setDocDraft] = useState<EditableRichDoc>({
+    title: 'PDFCraft_Document',
+    author: '',
+    content: '',
+  });
   const [loading, setLoading] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notice, setNotice] = useState<OperationNotice | null>(null);
@@ -436,7 +445,9 @@ export default function App() {
           activeFolder={activeFolder}
           folders={folders}
           activeFileName={
+            activeView === 'editor' ||
             activeView === 'organize' ||
+            activeView === 'ocr' ||
             activeView === 'stamp' ||
             activeView === 'viewer'
               ? activeFile?.name
@@ -501,6 +512,10 @@ export default function App() {
                 setActiveFileId(id);
                 setActiveView('viewer');
               }}
+              onOpenEditor={(id) => {
+                setActiveFileId(id);
+                setActiveView('editor');
+              }}
               onOpenOrganizer={(id) => {
                 setActiveFileId(id);
                 setActiveView('organize');
@@ -512,6 +527,21 @@ export default function App() {
               onToggleStar={handleToggleStar}
               onDownloadFiles={handleDownloadFiles}
               onSendToMerge={handleSendToMerge}
+            />
+          ) : activeView === 'editor' ? (
+            <PdfEditorStudio
+              locale={locale}
+              files={files}
+              activeFileId={activeFile?.id ?? null}
+              onSelectFile={setActiveFileId}
+              onReplaceFileBytes={(id, bytes, pages) =>
+                handleReplaceFileBytes(id, bytes, pages)
+              }
+              onCreateEditedCopy={(bytes, name, folderId, pages) =>
+                handleCreateDerivedFile(bytes, name, folderId, pages)
+              }
+              onDownloadFile={(file) => downloadPdfFile(file.bytes, file.name)}
+              onNotify={notify}
             />
           ) : activeView === 'merge' ? (
             <MergeStudio
@@ -540,6 +570,33 @@ export default function App() {
               }
               onNotify={notify}
             />
+          ) : activeView === 'docx' ? (
+            <DocxStudio
+              locale={locale}
+              files={files}
+              folders={folders}
+              docDraft={docDraft}
+              onChangeDocDraft={setDocDraft}
+              onExportPdfToLibrary={(bytes, name, folderId, pages) =>
+                handleCreateDerivedFile(bytes, name, folderId, pages)
+              }
+              onNotify={notify}
+            />
+          ) : activeView === 'ocr' ? (
+            <OcrStudio
+              locale={locale}
+              files={files}
+              activeFileId={activeFile?.id ?? null}
+              onSelectFile={setActiveFileId}
+              onSendToDocx={(draft) => {
+                setDocDraft(draft);
+                setActiveView('docx');
+              }}
+              onSaveSearchablePdf={(bytes, name, folderId, pages) =>
+                handleCreateDerivedFile(bytes, name, folderId, pages)
+              }
+              onNotify={notify}
+            />
           ) : activeView === 'stamp' ? (
             <StampMetadataTool
               locale={locale}
@@ -561,6 +618,10 @@ export default function App() {
               folders={folders}
               activeFileId={activeFile?.id ?? null}
               onSelectFile={setActiveFileId}
+              onOpenEditor={(id) => {
+                setActiveFileId(id);
+                setActiveView('editor');
+              }}
               onOpenOrganizer={(id) => {
                 setActiveFileId(id);
                 setActiveView('organize');

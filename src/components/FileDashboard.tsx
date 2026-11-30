@@ -12,6 +12,7 @@ import {
   FolderInput,
   LayoutGrid,
   List,
+  PenTool,
   Pencil,
   Scissors,
   Search,
@@ -50,6 +51,7 @@ interface FileDashboardProps {
   onCreateBlankPdf: () => void;
   onTriggerImport: () => void;
   onOpenViewer: (fileId: string) => void;
+  onOpenEditor: (fileId: string) => void;
   onOpenOrganizer: (fileId: string) => void;
   onRenameFile: (fileId: string, newName: string) => void;
   onDuplicateFile: (fileId: string) => void;
@@ -70,6 +72,7 @@ export function FileDashboard({
   onCreateBlankPdf,
   onTriggerImport,
   onOpenViewer,
+  onOpenEditor,
   onOpenOrganizer,
   onRenameFile,
   onDuplicateFile,
@@ -644,6 +647,15 @@ export function FileDashboard({
                           </button>
                           <button
                             type="button"
+                            onClick={() => onOpenEditor(file.id)}
+                            aria-label={`${t(locale, 'actionEditPdf')} ${file.name}`}
+                            title={t(locale, 'actionEditPdf')}
+                            className="p-1.5 rounded text-slate-500 hover:text-[#C83228] hover:bg-red-50"
+                          >
+                            <PenTool className="w-4 h-4" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
                             onClick={() => onOpenOrganizer(file.id)}
                             aria-label={`${t(locale, 'actionOrganize')} ${file.name}`}
                             title={t(locale, 'actionOrganize')}
@@ -778,13 +790,22 @@ export function FileDashboard({
                   </div>
 
                   <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2">
-                    <button
-                      type="button"
-                      onClick={() => onOpenOrganizer(file.id)}
-                      className="text-[12.5px] font-medium text-slate-700 hover:text-[#C83228] whitespace-nowrap"
-                    >
-                      {t(locale, 'actionOrganize')}
-                    </button>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => onOpenEditor(file.id)}
+                        className="text-[12.5px] font-medium text-[#C83228] hover:text-[#A8251C] whitespace-nowrap"
+                      >
+                        {t(locale, 'actionEditPdf')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenOrganizer(file.id)}
+                        className="text-[12.5px] font-medium text-slate-700 hover:text-slate-900 whitespace-nowrap"
+                      >
+                        {t(locale, 'actionOrganize')}
+                      </button>
+                    </div>
                     <div className="flex items-center gap-1">
                       <button
                         type="button"

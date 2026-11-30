@@ -3,6 +3,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  PenTool,
   Scissors,
   Stamp,
   ZoomIn,
@@ -23,6 +24,7 @@ interface PdfViewerProps {
   folders: PdfFolder[];
   activeFileId: string | null;
   onSelectFile: (fileId: string) => void;
+  onOpenEditor: (fileId: string) => void;
   onOpenOrganizer: (fileId: string) => void;
   onOpenStamp: (fileId: string) => void;
   onDownloadFile: (file: ManagedPdfFile) => void;
@@ -34,6 +36,7 @@ export function PdfViewer({
   folders,
   activeFileId,
   onSelectFile,
+  onOpenEditor,
   onOpenOrganizer,
   onOpenStamp,
   onDownloadFile,
@@ -265,6 +268,14 @@ export function PdfViewer({
           </div>
 
           <div className="p-5 space-y-2">
+            <button
+              type="button"
+              onClick={() => onOpenEditor(activeFile.id)}
+              className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-md bg-[#C83228] hover:bg-[#A8251C] text-white text-[13.5px] font-medium whitespace-nowrap"
+            >
+              <PenTool className="w-4 h-4" aria-hidden="true" />
+              <span>{t(locale, 'actionEditPdf')}</span>
+            </button>
             <button
               type="button"
               onClick={() => onOpenOrganizer(activeFile.id)}

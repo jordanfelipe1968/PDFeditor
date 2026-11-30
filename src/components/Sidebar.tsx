@@ -2,10 +2,13 @@ import { useState, type FormEvent } from 'react';
 import {
   BookOpen,
   FileStack,
+  FileText,
   Folder,
   FolderOpen,
   FolderPlus,
   LayoutGrid,
+  PenTool,
+  ScanText,
   Scissors,
   Stamp,
   Star,
@@ -66,8 +69,11 @@ export function Sidebar({
     icon: typeof LayoutGrid;
   }> = [
     { id: 'dashboard', label: t(locale, 'navDashboard'), icon: LayoutGrid },
+    { id: 'editor', label: t(locale, 'navEditor'), icon: PenTool },
     { id: 'merge', label: t(locale, 'navMerge'), icon: FileStack },
     { id: 'organize', label: t(locale, 'navOrganize'), icon: Scissors },
+    { id: 'docx', label: t(locale, 'navDocx'), icon: FileText },
+    { id: 'ocr', label: t(locale, 'navOcr'), icon: ScanText },
     { id: 'stamp', label: t(locale, 'navStamp'), icon: Stamp },
     { id: 'viewer', label: t(locale, 'navViewer'), icon: BookOpen },
   ];
