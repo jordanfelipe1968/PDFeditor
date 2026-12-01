@@ -5,6 +5,8 @@ export type WorkspaceView =
   | 'editor'
   | 'merge'
   | 'organize'
+  | 'compare'
+  | 'export'
   | 'docx'
   | 'ocr'
   | 'stamp'
@@ -15,6 +17,7 @@ export type EditorToolMode =
   | 'text'
   | 'whiteout'
   | 'image'
+  | 'signature'
   | 'freehand'
   | 'link'
   | 'form-text'
@@ -72,6 +75,15 @@ export interface EditableRichDoc {
 }
 
 export type OcrLanguageCode = 'por' | 'eng' | 'kor';
+
+export type ReaderLayoutMode = 'single' | 'double' | 'continuous';
+
+export interface SavedSignature {
+  id: string;
+  name: string;
+  dataUrl: string;
+  createdAt: number;
+}
 
 export type SortField = 'updatedAt' | 'name' | 'size' | 'pageCount';
 export type SortDirection = 'asc' | 'desc';

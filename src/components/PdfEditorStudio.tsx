@@ -12,6 +12,7 @@ import {
   Copy,
   Download,
   Eraser,
+  FileSignature,
   FormInput,
   Highlighter,
   Image as ImageIcon,
@@ -20,6 +21,7 @@ import {
   Move,
   PenTool,
   Printer,
+  Redo2,
   Save,
   Square,
   StickyNote,
@@ -42,6 +44,7 @@ import { t } from '../i18n/translations';
 import { renderPdfPageToCanvas } from '../lib/pdfRenderer';
 import { commitEditorAnnotations } from '../lib/pdfEditorEngine';
 import { ensurePdfExtension } from '../lib/pdfEngine';
+import { SignaturePadModal } from './SignaturePadModal';
 
 interface PdfEditorStudioProps {
   locale: Locale;
@@ -90,11 +93,14 @@ export function PdfEditorStudio({
   const [activeColor, setActiveColor] = useState('#0F172A');
   const [strokeWidth, setStrokeWidth] = useState(2.2);
   const [pendingImageUrl, setPendingImageUrl] = useState<string | null>(null);
+  const [pendingSignatureUrl, setPendingSignatureUrl] = useState<string | null>(null);
+  const [signatureModalOpen, setSignatureModalOpen] = useState(false);
 
   const [pageNumber, setPageNumber] = useState(1);
   const [zoom, setZoom] = useState(1.0);
   const [canvasBox, setCanvasBox] = useState({ width: 595, height: 842 });
   const [annotations, setAnnotations] = useState<PdfEditorAnnotation[]>([]);
+  const [redoStack, setRedoStack] = useState<PdfEditorAnnotation[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -121,6 +127,7 @@ export function PdfEditorStudio({
   useEffect(() => {
     setPageNumber(1);
     setAnnotations([]);
+    setRedoStack([]);
     setSelectedId(null);
     setEditingId(null);
   }, [activeFile?.id, activeFile?.updatedAt]);
@@ -176,9 +183,32 @@ export function PdfEditorStudio({
   };
 
   const removeAnnotation = (id: string) => {
-    setAnnotations((prev) => prev.filter((item) => item.id !== id));
+    setAnnotations((prev) => {
+      const removed = prev.find((item) => item.id === id);
+      if (removed) {
+        setRedoStack((r) => [...r, removed]);
+      }
+      return prev.filter((item) => item.id !== id);
+    });
     if (selectedId === id) setSelectedId(null);
     if (editingId === id) setEditingId(null);
+  };
+
+  const handleUndo = () => {
+    if (annotations.length === 0) return;
+    const last = annotations[annotations.length - 1];
+    setAnnotations((prev) => prev.slice(0, -1));
+    setRedoStack((prev) => [...prev, last]);
+    if (selectedId === last.id) setSelectedId(null);
+    if (editingId === last.id) setEditingId(null);
+  };
+
+  const handleRedo = () => {
+    if (redoStack.length === 0) return;
+    const restored = redoStack[redoStack.length - 1];
+    setRedoStack((prev) => prev.slice(0, -1));
+    setAnnotations((prev) => [...prev, restored]);
+    setSelectedId(restored.id);
   };
 
   const handleOverlayMouseDown = (e: ReactMouseEvent) => {
@@ -240,6 +270,21 @@ export function PdfEditorStudio({
         width: 0.24,
         height: 0.14,
         imageDataUrl: pendingImageUrl,
+      };
+    } else if (tool === 'signature') {
+      if (!pendingSignatureUrl) {
+        setSignatureModalOpen(true);
+        return;
+      }
+      created = {
+        id,
+        pageNumber,
+        type: 'image',
+        x: Math.min(0.7, pt.x),
+        y: Math.min(0.86, pt.y),
+        width: 0.25,
+        height: 0.085,
+        imageDataUrl: pendingSignatureUrl,
       };
     } else if (tool === 'link') {
       created = {
@@ -304,6 +349,7 @@ export function PdfEditorStudio({
 
     if (created) {
       setAnnotations((prev) => [...prev, created!]);
+      setRedoStack([]);
       setSelectedId(created.id);
       if (
         created.type === 'text' ||
@@ -410,6 +456,7 @@ export function PdfEditorStudio({
             };
 
       setAnnotations((prev) => [...prev, created]);
+      setRedoStack([]);
       setSelectedId(id);
       setDraftRect(null);
     }
@@ -698,6 +745,24 @@ export function PdfEditorStudio({
                   <FormInput className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   <span className="truncate">{t(locale, 'toolFormField')}</span>
                 </button>
+
+                <button
+                  type="button"
+                  data-testid="editor-tool-signature"
+                  onClick={() => {
+                    setTool('signature');
+                    setSignatureModalOpen(true);
+                  }}
+                  aria-pressed={tool === 'signature'}
+                  className={`col-span-2 flex items-center justify-center gap-2 px-2.5 py-2.5 rounded-md border text-[12.5px] font-medium transition-colors whitespace-nowrap ${
+                    tool === 'signature'
+                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <FileSignature className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{t(locale, 'toolSignature')}</span>
+                </button>
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-2" data-testid="editor-annotate-grid">
@@ -761,6 +826,23 @@ export function PdfEditorStudio({
                 {pendingImageUrl && (
                   <p className="text-[12px] text-emerald-700">
                     {t(locale, 'editorImageReady')}
+                  </p>
+                )}
+              </div>
+            )}
+
+            {tool === 'signature' && (
+              <div className="pt-2 border-t border-slate-200 space-y-2">
+                <button
+                  type="button"
+                  onClick={() => setSignatureModalOpen(true)}
+                  className="w-full px-3 py-2 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-100 text-[12.5px] font-medium text-slate-800 whitespace-nowrap"
+                >
+                  {t(locale, 'signaturePadTitle')}
+                </button>
+                {pendingSignatureUrl && (
+                  <p className="text-[12px] text-emerald-700 leading-snug">
+                    {t(locale, 'signatureReadyHint')}
                   </p>
                 )}
               </div>
@@ -926,9 +1008,8 @@ export function PdfEditorStudio({
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
-                onClick={() =>
-                  setAnnotations((prev) => prev.slice(0, Math.max(0, prev.length - 1)))
-                }
+                data-testid="editor-undo-btn"
+                onClick={handleUndo}
                 disabled={annotations.length === 0}
                 aria-label={t(locale, 'editorUndo')}
                 title={t(locale, 'editorUndo')}
@@ -936,6 +1017,19 @@ export function PdfEditorStudio({
               >
                 <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{t(locale, 'editorUndo')}</span>
+              </button>
+
+              <button
+                type="button"
+                data-testid="editor-redo-btn"
+                onClick={handleRedo}
+                disabled={redoStack.length === 0}
+                aria-label={t(locale, 'editorRedo')}
+                title={t(locale, 'editorRedo')}
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-35 text-[12px] font-medium text-slate-700 whitespace-nowrap"
+              >
+                <Redo2 className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{t(locale, 'editorRedo')}</span>
               </button>
 
               <button
@@ -1732,6 +1826,18 @@ export function PdfEditorStudio({
           </div>
         </aside>
       </div>
+
+      {signatureModalOpen && (
+        <SignaturePadModal
+          locale={locale}
+          onSelectSignature={(dataUrl) => {
+            setPendingSignatureUrl(dataUrl);
+            setTool('signature');
+            setSignatureModalOpen(false);
+          }}
+          onClose={() => setSignatureModalOpen(false)}
+        />
+      )}
     </div>
   );
 }

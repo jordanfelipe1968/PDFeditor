@@ -1,4 +1,4 @@
-import { useState, type DragEvent } from 'react';
+import { useState, type DragEvent, type FormEvent } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -11,6 +11,7 @@ import {
   FileText,
   FolderInput,
   LayoutGrid,
+  Link2,
   List,
   PenTool,
   Pencil,
@@ -48,6 +49,7 @@ interface FileDashboardProps {
   activeFolder: string;
   onSelectFolder: (folderId: string) => void;
   onImportFiles: (fileList: FileList | File[]) => void;
+  onImportFromUrl: (url: string) => Promise<void>;
   onCreateBlankPdf: () => void;
   onTriggerImport: () => void;
   onOpenViewer: (fileId: string) => void;
@@ -69,6 +71,7 @@ export function FileDashboard({
   activeFolder,
   onSelectFolder,
   onImportFiles,
+  onImportFromUrl,
   onCreateBlankPdf,
   onTriggerImport,
   onOpenViewer,
@@ -93,6 +96,9 @@ export function FileDashboard({
   const [renameDraft, setRenameDraft] = useState('');
   const [confirmDeleteIds, setConfirmDeleteIds] = useState<string[] | null>(null);
   const [moveTargetFolder, setMoveTargetFolder] = useState<string>('');
+  const [urlBarOpen, setUrlBarOpen] = useState(false);
+  const [urlDraft, setUrlDraft] = useState('');
+  const [fetchingUrl, setFetchingUrl] = useState(false);
 
   const stats = computeWorkspaceStats(files);
   const visibleFiles = filterAndSortFiles(files, {
@@ -192,15 +198,85 @@ export function FileDashboard({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onCreateBlankPdf}
-          className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
-        >
-          <FilePlus2 className="w-4 h-4 text-slate-600 shrink-0" aria-hidden="true" />
-          <span>{t(locale, 'createBlankPdf')}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+          <button
+            type="button"
+            data-testid="toggle-import-url-btn"
+            onClick={() => setUrlBarOpen((prev) => !prev)}
+            className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-md border text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0 ${
+              urlBarOpen
+                ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
+                : 'border-slate-300 bg-white hover:bg-slate-50 text-slate-800'
+            }`}
+          >
+            <Link2 className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{t(locale, 'importUrlBtn')}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onCreateBlankPdf}
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0"
+          >
+            <FilePlus2 className="w-4 h-4 text-slate-600 shrink-0" aria-hidden="true" />
+            <span>{t(locale, 'createBlankPdf')}</span>
+          </button>
+        </div>
       </div>
+
+      {/* Inline Import PDF from URL bar */}
+      {urlBarOpen && (
+        <form
+          onSubmit={async (e: FormEvent) => {
+            e.preventDefault();
+            const trimmed = urlDraft.trim();
+            if (!trimmed || fetchingUrl) return;
+            setFetchingUrl(true);
+            try {
+              await onImportFromUrl(trimmed);
+              setUrlDraft('');
+              setUrlBarOpen(false);
+            } finally {
+              setFetchingUrl(false);
+            }
+          }}
+          data-testid="import-url-form"
+          className="rounded-lg border border-slate-200 bg-white p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
+        >
+          <div className="relative flex-1 min-w-0">
+            <Link2
+              className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              aria-hidden="true"
+            />
+            <input
+              type="url"
+              required
+              value={urlDraft}
+              onChange={(e) => setUrlDraft(e.target.value)}
+              placeholder={t(locale, 'importUrlPlaceholder')}
+              aria-label={t(locale, 'importUrlPlaceholder')}
+              className="w-full pl-9 pr-3 py-2 text-[13.5px] rounded-md border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-[#C83228] focus:outline-none"
+            />
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="submit"
+              disabled={fetchingUrl || !urlDraft.trim()}
+              className="px-3.5 py-2 rounded-md bg-[#C83228] hover:bg-[#A8251C] disabled:opacity-45 text-white text-[13px] font-medium whitespace-nowrap"
+            >
+              {t(locale, 'importUrlSubmit')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setUrlBarOpen(false)}
+              aria-label={t(locale, 'cancel')}
+              className="p-2 rounded-md border border-slate-300 text-slate-600 hover:bg-slate-50"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+        </form>
+      )}
 
       {/* 4-column flat summary metric strip (single hairline container, no card sandwiches) */}
       <section

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import {
   BookOpen,
+  Columns2,
   FileStack,
   FileText,
   Folder,
@@ -8,6 +9,7 @@ import {
   FolderPlus,
   LayoutGrid,
   PenTool,
+  Printer,
   ScanText,
   Scissors,
   Stamp,
@@ -74,6 +76,8 @@ export function Sidebar({
     { id: 'organize', label: t(locale, 'navOrganize'), icon: Scissors },
     { id: 'docx', label: t(locale, 'navDocx'), icon: FileText },
     { id: 'ocr', label: t(locale, 'navOcr'), icon: ScanText },
+    { id: 'compare', label: t(locale, 'navCompare'), icon: Columns2 },
+    { id: 'export', label: t(locale, 'navExport'), icon: Printer },
     { id: 'stamp', label: t(locale, 'navStamp'), icon: Stamp },
     { id: 'viewer', label: t(locale, 'navViewer'), icon: BookOpen },
   ];

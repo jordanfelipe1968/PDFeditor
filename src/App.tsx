@@ -43,6 +43,8 @@ import { PdfViewer } from './components/PdfViewer';
 import { PdfEditorStudio } from './components/PdfEditorStudio';
 import { DocxStudio } from './components/DocxStudio';
 import { OcrStudio } from './components/OcrStudio';
+import { CompareStudio } from './components/CompareStudio';
+import { LayoutExportStudio } from './components/LayoutExportStudio';
 
 export default function App() {
   const [locale, setLocale] = useState<Locale>(() => loadSavedLocale());
@@ -148,6 +150,52 @@ export default function App() {
         setFiles((prev) => [...newRecords, ...prev]);
         setActiveFileId(newRecords[0].id);
         notify('success', t(locale, 'fileImported', { count: importedCount }));
+      }
+    },
+    [activeFolder, locale, notify]
+  );
+
+  const handleImportFromUrl = useCallback(
+    async (rawUrl: string) => {
+      try {
+        const parsed = new URL(rawUrl.trim());
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+          notify('error', t(locale, 'importUrlError'));
+          return;
+        }
+        const response = await fetch(parsed.href);
+        if (!response.ok) {
+          notify('error', t(locale, 'importUrlError'));
+          return;
+        }
+        const buffer = await response.arrayBuffer();
+        const bytes = new Uint8Array(buffer);
+        const inspected = await inspectPdfBytes(bytes);
+        const now = Date.now();
+        const rawPathName = parsed.pathname.split('/').filter(Boolean).pop() || 'Remote_Document.pdf';
+        const targetFolder =
+          activeFolder !== 'all' && activeFolder !== 'starred'
+            ? activeFolder
+            : 'general';
+
+        const record: ManagedPdfFile = {
+          id: `pdf-${now}-${Math.random().toString(36).slice(2, 7)}`,
+          name: ensurePdfExtension(decodeURIComponent(rawPathName)),
+          folderId: targetFolder,
+          size: bytes.byteLength,
+          pageCount: inspected.pageCount,
+          createdAt: now,
+          updatedAt: now,
+          starred: false,
+          bytes,
+          metadata: inspected.metadata,
+        };
+        await persistFile(record);
+        setFiles((prev) => [record, ...prev]);
+        setActiveFileId(record.id);
+        notify('success', t(locale, 'fileImported', { count: 1 }));
+      } catch {
+        notify('error', t(locale, 'importUrlError'));
       }
     },
     [activeFolder, locale, notify]
@@ -448,6 +496,7 @@ export default function App() {
             activeView === 'editor' ||
             activeView === 'organize' ||
             activeView === 'ocr' ||
+            activeView === 'export' ||
             activeView === 'stamp' ||
             activeView === 'viewer'
               ? activeFile?.name
@@ -506,6 +555,7 @@ export default function App() {
               activeFolder={activeFolder}
               onSelectFolder={setActiveFolder}
               onImportFiles={handleImportFiles}
+              onImportFromUrl={handleImportFromUrl}
               onCreateBlankPdf={handleCreateBlankPdf}
               onTriggerImport={triggerFilePicker}
               onOpenViewer={(id) => {
@@ -593,6 +643,19 @@ export default function App() {
                 setActiveView('docx');
               }}
               onSaveSearchablePdf={(bytes, name, folderId, pages) =>
+                handleCreateDerivedFile(bytes, name, folderId, pages)
+              }
+              onNotify={notify}
+            />
+          ) : activeView === 'compare' ? (
+            <CompareStudio locale={locale} files={files} />
+          ) : activeView === 'export' ? (
+            <LayoutExportStudio
+              locale={locale}
+              files={files}
+              activeFileId={activeFile?.id ?? null}
+              onSelectFile={setActiveFileId}
+              onCreateDerivedFile={(bytes, name, folderId, pages) =>
                 handleCreateDerivedFile(bytes, name, folderId, pages)
               }
               onNotify={notify}

@@ -29,10 +29,18 @@ export function TopBar({
         return t(locale, 'navMerge');
       case 'organize':
         return t(locale, 'navOrganize');
+      case 'compare':
+        return t(locale, 'navCompare');
+      case 'export':
+        return t(locale, 'navExport');
       case 'docx':
         return t(locale, 'navDocx');
       case 'ocr':
         return t(locale, 'navOcr');
+      case 'compare':
+        return t(locale, 'navCompare');
+      case 'export':
+        return t(locale, 'navExport');
       case 'stamp':
         return t(locale, 'navStamp');
       case 'viewer':
