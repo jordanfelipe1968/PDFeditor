@@ -60,6 +60,8 @@ export interface PdfEditorAnnotation {
   strokeWidth?: number;
   points?: NormalizedPoint[]; // for freehand
   imageDataUrl?: string; // data:image/png;base64,... or image/jpeg
+  naturalWidth?: number; // original pixel width for aspect-locked resizing
+  naturalHeight?: number; // original pixel height for aspect-locked resizing
   url?: string; // for link
   fieldName?: string; // for form fields
   options?: string[]; // for form-dropdown

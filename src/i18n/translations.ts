@@ -398,6 +398,14 @@ const ptBR = {
   importUrlPlaceholder: 'https://exemplo.com/documento.pdf',
   importUrlSubmit: 'Baixar PDF',
   importUrlError: 'Não foi possível baixar o PDF desta URL (verifique CORS ou endereço válido).',
+
+  // Image Paste & Whiteout Fitting
+  editorImagePasteHint: 'Dica: use Ctrl+V para colar imagens diretamente sobre um whiteout.',
+  editorImagePasted: 'Imagem colada na página. Arraste ou use os cantos para redimensionar.',
+  editorImageFitWhiteout: 'Ajustar ao whiteout',
+  editorImageWidth: 'Largura',
+  editorImageHeight: 'Altura',
+  editorKeepAspect: 'Manter proporção',
 } as const;
 
 export type TranslationKey = keyof typeof ptBR;
@@ -790,6 +798,14 @@ const enUS: TranslationDictionary = {
   importUrlPlaceholder: 'https://example.com/document.pdf',
   importUrlSubmit: 'Fetch PDF',
   importUrlError: 'Could not fetch PDF from this URL (check CORS or valid address).',
+
+  // Image Paste & Whiteout Fitting
+  editorImagePasteHint: 'Tip: press Ctrl+V to paste images directly over a whiteout.',
+  editorImagePasted: 'Image pasted onto the page. Drag or use the corner handles to resize.',
+  editorImageFitWhiteout: 'Fit inside whiteout',
+  editorImageWidth: 'Width',
+  editorImageHeight: 'Height',
+  editorKeepAspect: 'Keep aspect ratio',
 };
 
 const koKO: TranslationDictionary = {
@@ -1179,6 +1195,14 @@ const koKO: TranslationDictionary = {
   importUrlPlaceholder: 'https://example.com/document.pdf',
   importUrlSubmit: 'PDF 불러오기',
   importUrlError: '이 URL에서 PDF를 불러올 수 없습니다 (CORS 또는 유효한 주소 확인).',
+
+  // Image Paste & Whiteout Fitting
+  editorImagePasteHint: '팁: Ctrl+V로 이미지를 화이트아웃 위에 바로 붙여넣을 수 있습니다.',
+  editorImagePasted: '이미지가 페이지에 붙여넣어졌습니다. 드래그하거나 모서리 핸들로 크기를 조절하세요.',
+  editorImageFitWhiteout: '화이트아웃에 맞추기',
+  editorImageWidth: '너비',
+  editorImageHeight: '높이',
+  editorKeepAspect: '가로세로 비율 유지',
 };
 
 export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {

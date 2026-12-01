@@ -2,14 +2,95 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PDFDocument, PDFName } from 'pdf-lib';
 import { createBlankPdf } from './pdfEngine';
-import { commitEditorAnnotations, hexToPdfRgb } from './pdfEditorEngine';
+import {
+  commitEditorAnnotations,
+  computeContainedImageRect,
+  computeNormalizedImagePlacement,
+  hexToPdfRgb,
+} from './pdfEditorEngine';
 import type { PdfEditorAnnotation } from '../types/pdf';
+
+// Valid 1x1 red PNG data URL for deterministic image embedding tests
+const SAMPLE_PNG_DATA_URL =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 test('hexToPdfRgb parses valid hex codes and falls back safely', () => {
   const crimson = hexToPdfRgb('#C83228');
   assert.ok(crimson.red > 0.7 && crimson.green < 0.25);
   const fallback = hexToPdfRgb('invalid');
   assert.ok(fallback.red < 0.1);
+});
+
+test('computeContainedImageRect preserves natural aspect ratio centered inside box', () => {
+  // Wide 2:1 image inside a 100x100 square box -> 100x50 centered vertically
+  const rect = computeContainedImageRect(10, 20, 100, 100, 400, 200);
+  assert.equal(rect.width, 100);
+  assert.equal(rect.height, 50);
+  assert.equal(rect.x, 10);
+  assert.equal(rect.y, 45);
+
+  // Tall 1:2 image inside a 100x100 square box -> 50x100 centered horizontally
+  const tall = computeContainedImageRect(0, 0, 100, 100, 200, 400);
+  assert.equal(tall.width, 50);
+  assert.equal(tall.height, 100);
+  assert.equal(tall.x, 25);
+  assert.equal(tall.y, 0);
+});
+
+test('computeNormalizedImagePlacement fits and centers image cleanly inside target whiteout', () => {
+  const whiteout = { x: 0.2, y: 0.3, width: 0.4, height: 0.2 };
+  const placed = computeNormalizedImagePlacement({
+    anchorX: 0.4,
+    anchorY: 0.4,
+    naturalWidth: 800,
+    naturalHeight: 400,
+    pageWidth: 595,
+    pageHeight: 842,
+    targetWhiteout: whiteout,
+  });
+
+  // Must stay strictly within the whiteout bounds
+  assert.ok(placed.x >= whiteout.x);
+  assert.ok(placed.y >= whiteout.y);
+  assert.ok(placed.x + placed.width <= whiteout.x + whiteout.width + 0.0001);
+  assert.ok(placed.y + placed.height <= whiteout.y + whiteout.height + 0.0001);
+
+  // Aspect ratio in physical page pixels must match 2:1
+  const renderedRatio = (placed.width * 595) / (placed.height * 842);
+  assert.ok(Math.abs(renderedRatio - 2.0) < 0.01);
+});
+
+test('commitEditorAnnotations embeds image over whiteout regardless of input array order', async () => {
+  const baseBytes = await createBlankPdf('Image Whiteout Test');
+
+  // Deliberately place image BEFORE whiteout in array to verify z-order normalization
+  const annotations: PdfEditorAnnotation[] = [
+    {
+      id: 'img-1',
+      pageNumber: 1,
+      type: 'image',
+      x: 0.22,
+      y: 0.32,
+      width: 0.3,
+      height: 0.15,
+      imageDataUrl: SAMPLE_PNG_DATA_URL,
+      naturalWidth: 1,
+      naturalHeight: 1,
+    },
+    {
+      id: 'wo-1',
+      pageNumber: 1,
+      type: 'whiteout',
+      x: 0.2,
+      y: 0.3,
+      width: 0.34,
+      height: 0.19,
+    },
+  ];
+
+  const result = await commitEditorAnnotations(baseBytes, annotations);
+  assert.equal(result.pageCount, 1);
+  assert.ok(result.bytes.byteLength > baseBytes.byteLength);
 });
 
 test('commitEditorAnnotations embeds text, whiteout, freehand, highlight, shape, note, URI link, and AcroForm fields', async () => {

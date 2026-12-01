@@ -17,6 +17,7 @@ import {
   Highlighter,
   Image as ImageIcon,
   Link2,
+  Maximize2,
   MousePointer2,
   Move,
   PenTool,
@@ -42,9 +43,67 @@ import type {
 } from '../types/pdf';
 import { t } from '../i18n/translations';
 import { renderPdfPageToCanvas } from '../lib/pdfRenderer';
-import { commitEditorAnnotations } from '../lib/pdfEditorEngine';
+import {
+  commitEditorAnnotations,
+  computeNormalizedImagePlacement,
+} from '../lib/pdfEditorEngine';
 import { ensurePdfExtension } from '../lib/pdfEngine';
 import { SignaturePadModal } from './SignaturePadModal';
+
+interface PreparedImageAsset {
+  dataUrl: string;
+  naturalWidth: number;
+  naturalHeight: number;
+}
+
+type ResizeCorner = 'nw' | 'ne' | 'sw' | 'se';
+
+/**
+ * Loads any browser-supported image Blob (PNG, JPEG, WebP, GIF, BMP), measures its
+ * natural pixel dimensions, and ensures the output DataURL is PNG or JPEG so pdf-lib
+ * embeds it reliably without silently dropping clipboard screenshots or WebP assets.
+ */
+function loadImageBlobWithMetrics(blob: Blob): Promise<PreparedImageAsset> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read image blob'));
+    reader.onload = () => {
+      const rawUrl = typeof reader.result === 'string' ? reader.result : '';
+      if (!rawUrl) {
+        reject(new Error('Empty image data'));
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        const naturalWidth = Math.max(1, img.naturalWidth || 300);
+        const naturalHeight = Math.max(1, img.naturalHeight || 200);
+        const isNativePdfFormat = /^data:image\/(png|jpe?g);base64,/i.test(rawUrl);
+        if (isNativePdfFormat) {
+          resolve({ dataUrl: rawUrl, naturalWidth, naturalHeight });
+          return;
+        }
+        // Convert WebP / GIF / BMP to lossless PNG for pdf-lib compatibility
+        const canvas = document.createElement('canvas');
+        canvas.width = naturalWidth;
+        canvas.height = naturalHeight;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          resolve({ dataUrl: rawUrl, naturalWidth, naturalHeight });
+          return;
+        }
+        ctx.drawImage(img, 0, 0, naturalWidth, naturalHeight);
+        resolve({
+          dataUrl: canvas.toDataURL('image/png'),
+          naturalWidth,
+          naturalHeight,
+        });
+      };
+      img.onerror = () => reject(new Error('Invalid image format'));
+      img.src = rawUrl;
+    };
+    reader.readAsDataURL(blob);
+  });
+}
 
 interface PdfEditorStudioProps {
   locale: Locale;
@@ -92,9 +151,10 @@ export function PdfEditorStudio({
   const [shapeKind, setShapeKind] = useState<ShapeKind>('rect');
   const [activeColor, setActiveColor] = useState('#0F172A');
   const [strokeWidth, setStrokeWidth] = useState(2.2);
-  const [pendingImageUrl, setPendingImageUrl] = useState<string | null>(null);
+  const [pendingImage, setPendingImage] = useState<PreparedImageAsset | null>(null);
   const [pendingSignatureUrl, setPendingSignatureUrl] = useState<string | null>(null);
   const [signatureModalOpen, setSignatureModalOpen] = useState(false);
+  const [keepAspect, setKeepAspect] = useState(true);
 
   const [pageNumber, setPageNumber] = useState(1);
   const [zoom, setZoom] = useState(1.0);
@@ -105,7 +165,7 @@ export function PdfEditorStudio({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  // Interactive drawing / dragging states
+  // Interactive drawing / dragging / resizing states
   const [draftRect, setDraftRect] = useState<{
     startX: number;
     startY: number;
@@ -117,11 +177,24 @@ export function PdfEditorStudio({
     id: string;
     offsetX: number;
     offsetY: number;
+    width: number;
+    height: number;
+  } | null>(null);
+  const [resizingItem, setResizingItem] = useState<{
+    id: string;
+    corner: ResizeCorner;
+    origX: number;
+    origY: number;
+    origW: number;
+    origH: number;
+    lockAspect: boolean;
+    pixelAspect: number;
   } | null>(null);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
+  const lastCursorRef = useRef<NormalizedPoint>({ x: 0.5, y: 0.45 });
 
   // Reset annotations when switching active file
   useEffect(() => {
@@ -158,10 +231,199 @@ export function PdfEditorStudio({
     [annotations, pageNumber]
   );
 
+  const pageWhiteouts = useMemo(
+    () => pageAnnotations.filter((a) => a.type === 'whiteout'),
+    [pageAnnotations]
+  );
+
   const selectedAnnotation = useMemo(
     () => annotations.find((a) => a.id === selectedId) ?? null,
     [annotations, selectedId]
   );
+
+  const findWhiteoutAtPoint = (pt: NormalizedPoint) => {
+    // Search top-most (latest) whiteout containing point
+    for (let i = pageWhiteouts.length - 1; i >= 0; i -= 1) {
+      const wo = pageWhiteouts[i];
+      if (
+        pt.x >= wo.x &&
+        pt.x <= wo.x + wo.width &&
+        pt.y >= wo.y &&
+        pt.y <= wo.y + wo.height
+      ) {
+        return wo;
+      }
+    }
+    return null;
+  };
+
+  const findBestWhiteoutForImage = (imgAnn: PdfEditorAnnotation) => {
+    if (pageWhiteouts.length === 0) return null;
+    const cx = imgAnn.x + imgAnn.width / 2;
+    const cy = imgAnn.y + imgAnn.height / 2;
+    const containing = findWhiteoutAtPoint({ x: cx, y: cy });
+    if (containing) return containing;
+    // Otherwise pick whiteout with largest overlap or nearest center
+    let best = pageWhiteouts[pageWhiteouts.length - 1];
+    let bestDist = Number.POSITIVE_INFINITY;
+    for (const wo of pageWhiteouts) {
+      const wcx = wo.x + wo.width / 2;
+      const wcy = wo.y + wo.height / 2;
+      const d = Math.hypot(wcx - cx, wcy - cy);
+      if (d < bestDist) {
+        bestDist = d;
+        best = wo;
+      }
+    }
+    return best;
+  };
+
+  // Global Ctrl+V / Cmd+V clipboard image paste — auto-fits cleanly over selected/hovered/latest whiteout
+  useEffect(() => {
+    const handlePaste = async (e: ClipboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      const items = e.clipboardData?.items;
+      let imageBlob: Blob | null = null;
+      if (items) {
+        for (let i = 0; i < items.length; i += 1) {
+          if (items[i].type.startsWith('image/')) {
+            imageBlob = items[i].getAsFile();
+            if (imageBlob) break;
+          }
+        }
+      }
+      if (!imageBlob && e.clipboardData?.files?.length) {
+        for (let i = 0; i < e.clipboardData.files.length; i += 1) {
+          if (e.clipboardData.files[i].type.startsWith('image/')) {
+            imageBlob = e.clipboardData.files[i];
+            break;
+          }
+        }
+      }
+      if (!imageBlob) return;
+
+      e.preventDefault();
+      try {
+        const asset = await loadImageBlobWithMetrics(imageBlob);
+        setPendingImage(asset);
+
+        const cursor = lastCursorRef.current;
+        const selectedWhiteout =
+          selectedAnnotation?.type === 'whiteout' &&
+          selectedAnnotation.pageNumber === pageNumber
+            ? selectedAnnotation
+            : null;
+        const hoveredWhiteout = findWhiteoutAtPoint(cursor);
+        const fallbackWhiteout =
+          pageWhiteouts.length > 0
+            ? pageWhiteouts[pageWhiteouts.length - 1]
+            : null;
+        const targetWhiteout =
+          selectedWhiteout ?? hoveredWhiteout ?? fallbackWhiteout;
+
+        const placement = computeNormalizedImagePlacement({
+          anchorX: cursor.x,
+          anchorY: cursor.y,
+          naturalWidth: asset.naturalWidth,
+          naturalHeight: asset.naturalHeight,
+          pageWidth: canvasBox.width,
+          pageHeight: canvasBox.height,
+          targetWhiteout,
+        });
+
+        const id = `ann-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+        const created: PdfEditorAnnotation = {
+          id,
+          pageNumber,
+          type: 'image',
+          x: placement.x,
+          y: placement.y,
+          width: placement.width,
+          height: placement.height,
+          imageDataUrl: asset.dataUrl,
+          naturalWidth: asset.naturalWidth,
+          naturalHeight: asset.naturalHeight,
+        };
+        setAnnotations((prev) => [...prev, created]);
+        setRedoStack([]);
+        setSelectedId(id);
+        setTool('select');
+        onNotify('success', t(locale, 'editorImagePasted'));
+      } catch {
+        // Ignore non-decodable clipboard image payloads gracefully
+      }
+    };
+
+    window.addEventListener('paste', handlePaste);
+    return () => window.removeEventListener('paste', handlePaste);
+  }, [
+    canvasBox.height,
+    canvasBox.width,
+    locale,
+    onNotify,
+    pageNumber,
+    pageWhiteouts,
+    selectedAnnotation,
+  ]);
+
+  // Arrow-key micro-nudging & Delete/Backspace shortcut for selected image / whiteout / shapes
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!selectedAnnotation) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.key === 'Delete' || e.key === 'Backspace') {
+        e.preventDefault();
+        removeAnnotation(selectedAnnotation.id);
+        return;
+      }
+
+      const step = e.shiftKey ? 0.0015 : 0.005;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        updateAnnotation(selectedAnnotation.id, {
+          x: Math.max(0, selectedAnnotation.x - step),
+        });
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        updateAnnotation(selectedAnnotation.id, {
+          x: Math.min(1 - selectedAnnotation.width, selectedAnnotation.x + step),
+        });
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        updateAnnotation(selectedAnnotation.id, {
+          y: Math.max(0, selectedAnnotation.y - step),
+        });
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        updateAnnotation(selectedAnnotation.id, {
+          y: Math.min(1 - selectedAnnotation.height, selectedAnnotation.y + step),
+        });
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [selectedAnnotation]);
 
   const getNormalizedCoords = (e: ReactMouseEvent): NormalizedPoint => {
     const rect = overlayRef.current?.getBoundingClientRect();
@@ -238,7 +500,17 @@ export function PdfEditorStudio({
       return;
     }
 
-    // Instant placement tools: text, image, link, form fields, sticky note
+    if (tool === 'image') {
+      if (!pendingImage) {
+        imageInputRef.current?.click();
+        return;
+      }
+      // Allow both click-to-fit (auto-snaps inside clicked whiteout) and drag-to-size
+      setDraftRect({ startX: pt.x, startY: pt.y, curX: pt.x, curY: pt.y });
+      return;
+    }
+
+    // Instant placement tools: text, signature, link, form fields, sticky note
     const id = `ann-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     let created: PdfEditorAnnotation | null = null;
 
@@ -256,21 +528,6 @@ export function PdfEditorStudio({
         bold: false,
         color: activeColor,
       };
-    } else if (tool === 'image') {
-      if (!pendingImageUrl) {
-        imageInputRef.current?.click();
-        return;
-      }
-      created = {
-        id,
-        pageNumber,
-        type: 'image',
-        x: Math.min(0.7, pt.x),
-        y: Math.min(0.8, pt.y),
-        width: 0.24,
-        height: 0.14,
-        imageDataUrl: pendingImageUrl,
-      };
     } else if (tool === 'signature') {
       if (!pendingSignatureUrl) {
         setSignatureModalOpen(true);
@@ -280,11 +537,13 @@ export function PdfEditorStudio({
         id,
         pageNumber,
         type: 'image',
-        x: Math.min(0.7, pt.x),
-        y: Math.min(0.86, pt.y),
+        x: Math.max(0, Math.min(0.75, pt.x - 0.125)),
+        y: Math.max(0, Math.min(0.91, pt.y - 0.042)),
         width: 0.25,
         height: 0.085,
         imageDataUrl: pendingSignatureUrl,
+        naturalWidth: 480,
+        naturalHeight: 150,
       };
     } else if (tool === 'link') {
       created = {
@@ -364,11 +623,80 @@ export function PdfEditorStudio({
 
   const handleOverlayMouseMove = (e: ReactMouseEvent) => {
     const pt = getNormalizedCoords(e);
+    lastCursorRef.current = pt;
+
+    if (resizingItem) {
+      const minW = 0.04;
+      const minH = 0.025;
+      const { id, corner, origX, origY, origW, origH, lockAspect, pixelAspect } =
+        resizingItem;
+      const rightEdge = origX + origW;
+      const bottomEdge = origY + origH;
+
+      let nextX = origX;
+      let nextY = origY;
+      let nextW = origW;
+      let nextH = origH;
+
+      if (corner === 'se') {
+        nextW = Math.max(minW, Math.min(1 - origX, pt.x - origX));
+        nextH = Math.max(minH, Math.min(1 - origY, pt.y - origY));
+      } else if (corner === 'sw') {
+        nextX = Math.max(0, Math.min(rightEdge - minW, pt.x));
+        nextW = rightEdge - nextX;
+        nextH = Math.max(minH, Math.min(1 - origY, pt.y - origY));
+      } else if (corner === 'ne') {
+        nextW = Math.max(minW, Math.min(1 - origX, pt.x - origX));
+        nextY = Math.max(0, Math.min(bottomEdge - minH, pt.y));
+        nextH = bottomEdge - nextY;
+      } else {
+        // nw
+        nextX = Math.max(0, Math.min(rightEdge - minW, pt.x));
+        nextW = rightEdge - nextX;
+        nextY = Math.max(0, Math.min(bottomEdge - minH, pt.y));
+        nextH = bottomEdge - nextY;
+      }
+
+      if (lockAspect && pixelAspect > 0) {
+        const pageRatio = canvasBox.width / Math.max(1, canvasBox.height);
+        const targetH = (nextW * pageRatio) / pixelAspect;
+        const clampedH = Math.max(minH, Math.min(0.95, targetH));
+        const clampedW = (clampedH * pixelAspect) / pageRatio;
+        nextW = clampedW;
+        nextH = clampedH;
+        if (corner === 'nw' || corner === 'sw') {
+          nextX = Math.max(0, rightEdge - nextW);
+        }
+        if (corner === 'nw' || corner === 'ne') {
+          nextY = Math.max(0, bottomEdge - nextH);
+        }
+      }
+
+      // Final page boundary clamp
+      nextX = Math.max(0, Math.min(1 - minW, nextX));
+      nextY = Math.max(0, Math.min(1 - minH, nextY));
+      nextW = Math.min(1 - nextX, nextW);
+      nextH = Math.min(1 - nextY, nextH);
+
+      updateAnnotation(id, {
+        x: nextX,
+        y: nextY,
+        width: nextW,
+        height: nextH,
+      });
+      return;
+    }
 
     if (draggingItem) {
       updateAnnotation(draggingItem.id, {
-        x: Math.min(0.95, Math.max(0, pt.x - draggingItem.offsetX)),
-        y: Math.min(0.95, Math.max(0, pt.y - draggingItem.offsetY)),
+        x: Math.min(
+          Math.max(0, 1 - draggingItem.width),
+          Math.max(0, pt.x - draggingItem.offsetX)
+        ),
+        y: Math.min(
+          Math.max(0, 1 - draggingItem.height),
+          Math.max(0, pt.y - draggingItem.offsetY)
+        ),
       });
       return;
     }
@@ -384,6 +712,11 @@ export function PdfEditorStudio({
   };
 
   const handleOverlayMouseUp = () => {
+    if (resizingItem) {
+      setResizingItem(null);
+      return;
+    }
+
     if (draggingItem) {
       setDraggingItem(null);
       return;
@@ -413,6 +746,7 @@ export function PdfEditorStudio({
             points: draftFreehand,
           },
         ]);
+        setRedoStack([]);
         setSelectedId(id);
       }
       setDraftFreehand(null);
@@ -420,11 +754,58 @@ export function PdfEditorStudio({
     }
 
     if (draftRect) {
+      const dx = Math.abs(draftRect.curX - draftRect.startX);
+      const dy = Math.abs(draftRect.curY - draftRect.startY);
+      const id = `ann-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+      if (tool === 'image' && pendingImage) {
+        const isDragBox = dx >= 0.025 || dy >= 0.025;
+        const clickWhiteout = !isDragBox
+          ? findWhiteoutAtPoint({ x: draftRect.startX, y: draftRect.startY })
+          : null;
+        const draggedTarget = isDragBox
+          ? {
+              x: Math.min(draftRect.startX, draftRect.curX),
+              y: Math.min(draftRect.startY, draftRect.curY),
+              width: Math.max(0.06, dx),
+              height: Math.max(0.04, dy),
+            }
+          : clickWhiteout;
+
+        const placement = computeNormalizedImagePlacement({
+          anchorX: draftRect.startX,
+          anchorY: draftRect.startY,
+          naturalWidth: pendingImage.naturalWidth,
+          naturalHeight: pendingImage.naturalHeight,
+          pageWidth: canvasBox.width,
+          pageHeight: canvasBox.height,
+          targetWhiteout: draggedTarget,
+        });
+
+        const createdImg: PdfEditorAnnotation = {
+          id,
+          pageNumber,
+          type: 'image',
+          x: placement.x,
+          y: placement.y,
+          width: placement.width,
+          height: placement.height,
+          imageDataUrl: pendingImage.dataUrl,
+          naturalWidth: pendingImage.naturalWidth,
+          naturalHeight: pendingImage.naturalHeight,
+        };
+        setAnnotations((prev) => [...prev, createdImg]);
+        setRedoStack([]);
+        setSelectedId(id);
+        setTool('select');
+        setDraftRect(null);
+        return;
+      }
+
       const x = Math.min(draftRect.startX, draftRect.curX);
       const y = Math.min(draftRect.startY, draftRect.curY);
-      const width = Math.max(0.08, Math.abs(draftRect.curX - draftRect.startX));
-      const height = Math.max(0.035, Math.abs(draftRect.curY - draftRect.startY));
-      const id = `ann-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const width = Math.max(0.08, dx);
+      const height = Math.max(0.035, dy);
 
       const created: PdfEditorAnnotation =
         tool === 'whiteout'
@@ -462,16 +843,15 @@ export function PdfEditorStudio({
     }
   };
 
-  const handleImageFileSelected = (file: File | undefined) => {
+  const handleImageFileSelected = async (file: File | undefined) => {
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setPendingImageUrl(reader.result);
-        setTool('image');
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      const asset = await loadImageBlobWithMetrics(file);
+      setPendingImage(asset);
+      setTool('image');
+    } catch {
+      // Ignore unreadable files cleanly
+    }
   };
 
   const handleCommit = async (asCopy: boolean) => {
@@ -529,7 +909,7 @@ export function PdfEditorStudio({
       <input
         ref={imageInputRef}
         type="file"
-        accept="image/png,image/jpeg"
+        accept="image/png,image/jpeg,image/webp,image/gif"
         className="hidden"
         aria-hidden="true"
         onChange={(e) => {
@@ -823,9 +1203,13 @@ export function PdfEditorStudio({
                 >
                   {t(locale, 'editorUploadImageBtn')}
                 </button>
-                {pendingImageUrl && (
-                  <p className="text-[12px] text-emerald-700">
+                {pendingImage ? (
+                  <p className="text-[12px] text-emerald-700 leading-snug">
                     {t(locale, 'editorImageReady')}
+                  </p>
+                ) : (
+                  <p className="text-[11.5px] text-slate-500 leading-snug">
+                    {t(locale, 'editorImagePasteHint')}
                   </p>
                 )}
               </div>
@@ -1132,6 +1516,33 @@ export function PdfEditorStudio({
                       id: ann.id,
                       offsetX: pt.x - ann.x,
                       offsetY: pt.y - ann.y,
+                      width: ann.width,
+                      height: ann.height,
+                    });
+                  };
+
+                  const startResize = (
+                    corner: ResizeCorner,
+                    e: ReactMouseEvent,
+                    lockAspect: boolean
+                  ) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    setSelectedId(ann.id);
+                    const natAspect =
+                      ann.naturalWidth && ann.naturalHeight
+                        ? ann.naturalWidth / ann.naturalHeight
+                        : (ann.width * canvasBox.width) /
+                          Math.max(1, ann.height * canvasBox.height);
+                    setResizingItem({
+                      id: ann.id,
+                      corner,
+                      origX: ann.x,
+                      origY: ann.y,
+                      origW: ann.width,
+                      origH: ann.height,
+                      lockAspect,
+                      pixelAspect: natAspect,
                     });
                   };
 
@@ -1179,7 +1590,28 @@ export function PdfEditorStudio({
                             ? 'ring-2 ring-[#C83228]'
                             : 'border border-dashed border-slate-300'
                         }`}
-                      />
+                      >
+                        {isSel && isSelectMode && (
+                          <>
+                            {(['nw', 'ne', 'sw', 'se'] as const).map((corner) => (
+                              <span
+                                key={corner}
+                                data-testid={`whiteout-resize-${corner}`}
+                                onMouseDown={(e) => startResize(corner, e, false)}
+                                className={`absolute w-2.5 h-2.5 bg-white border-2 border-[#C83228] rounded-[2px] z-30 ${
+                                  corner === 'nw'
+                                    ? '-top-1.5 -left-1.5 cursor-nwse-resize'
+                                    : corner === 'ne'
+                                    ? '-top-1.5 -right-1.5 cursor-nesw-resize'
+                                    : corner === 'sw'
+                                    ? '-bottom-1.5 -left-1.5 cursor-nesw-resize'
+                                    : '-bottom-1.5 -right-1.5 cursor-nwse-resize'
+                                }`}
+                              />
+                            ))}
+                          </>
+                        )}
+                      </div>
                     );
                   }
 
@@ -1378,16 +1810,68 @@ export function PdfEditorStudio({
                         data-testid="editor-item-image"
                         onMouseDown={startDrag}
                         style={boxStyle}
-                        className={`absolute cursor-move overflow-hidden ${
-                          isSel ? 'ring-2 ring-[#C83228]' : ''
+                        className={`absolute cursor-move overflow-visible ${
+                          isSel
+                            ? 'ring-2 ring-[#C83228] z-20'
+                            : 'hover:ring-1 hover:ring-slate-400 z-10'
                         }`}
                       >
-                        <img
-                          src={ann.imageDataUrl}
-                          alt={t(locale, 'toolImage')}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-contain pointer-events-none"
-                        />
+                        {isSel && (
+                          <div className="absolute -top-6 left-0 flex items-center gap-1 bg-[#C83228] text-white rounded-t px-1.5 py-0.5 text-[10.5px] font-medium select-none shadow-xs whitespace-nowrap">
+                            <span
+                              onMouseDown={startDrag}
+                              title={t(locale, 'toolSelect')}
+                              className="inline-flex items-center gap-1 cursor-move pr-1"
+                            >
+                              <Move className="w-3 h-3" aria-hidden="true" />
+                              <span>{t(locale, 'toolImage')}</span>
+                            </span>
+                            <button
+                              type="button"
+                              onMouseDown={(e) => e.stopPropagation()}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                removeAnnotation(ann.id);
+                              }}
+                              aria-label={t(locale, 'editorDeleteItem')}
+                              className="p-0.5 hover:bg-black/20 rounded"
+                            >
+                              <X className="w-3 h-3" aria-hidden="true" />
+                            </button>
+                          </div>
+                        )}
+
+                        <div className="w-full h-full overflow-hidden">
+                          <img
+                            src={ann.imageDataUrl}
+                            alt={t(locale, 'toolImage')}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-contain pointer-events-none select-none"
+                          />
+                        </div>
+
+                        {isSel && (
+                          <>
+                            {(['nw', 'ne', 'sw', 'se'] as const).map((corner) => (
+                              <span
+                                key={corner}
+                                data-testid={`resize-handle-${corner}`}
+                                onMouseDown={(e) =>
+                                  startResize(corner, e, keepAspect && !e.shiftKey)
+                                }
+                                className={`absolute w-3 h-3 bg-white border-2 border-[#C83228] rounded-[2px] shadow-xs z-30 ${
+                                  corner === 'nw'
+                                    ? '-top-1.5 -left-1.5 cursor-nwse-resize'
+                                    : corner === 'ne'
+                                    ? '-top-1.5 -right-1.5 cursor-nesw-resize'
+                                    : corner === 'sw'
+                                    ? '-bottom-1.5 -left-1.5 cursor-nesw-resize'
+                                    : '-bottom-1.5 -right-1.5 cursor-nwse-resize'
+                                }`}
+                              />
+                            ))}
+                          </>
+                        )}
                       </div>
                     );
                   }
@@ -1400,7 +1884,7 @@ export function PdfEditorStudio({
                         onMouseDown={startDrag}
                         style={boxStyle}
                         className={`absolute flex items-center px-1.5 text-[11.5px] text-blue-700 underline bg-blue-50/75 border border-blue-300 cursor-move truncate ${
-                          isSel ? 'ring-2 ring-[#C83228]' : ''
+                          isSel ? 'ring-2 ring-[#C83228] z-20' : 'z-10'
                         }`}
                       >
                         {ann.text || ann.url}
@@ -1480,7 +1964,7 @@ export function PdfEditorStudio({
                         onMouseDown={startDrag}
                         style={boxStyle}
                         className={`absolute flex items-center justify-center bg-sky-50 border border-sky-500 text-sky-900 cursor-move ${
-                          isSel ? 'ring-2 ring-[#C83228]' : ''
+                          isSel ? 'ring-2 ring-[#C83228] z-20' : 'z-10'
                         }`}
                       >
                         {ann.checked && (
@@ -1498,7 +1982,7 @@ export function PdfEditorStudio({
                         onMouseDown={startDrag}
                         style={boxStyle}
                         className={`absolute flex items-center justify-between px-2 text-[11px] font-mono text-slate-700 bg-sky-50/85 border border-sky-400 cursor-move truncate ${
-                          isSel ? 'ring-2 ring-[#C83228]' : ''
+                          isSel ? 'ring-2 ring-[#C83228] z-20' : 'z-10'
                         }`}
                       >
                         <span className="truncate">
@@ -1526,6 +2010,8 @@ export function PdfEditorStudio({
                         ? 'bg-white border border-dashed border-[#C83228]'
                         : tool === 'highlight'
                         ? 'bg-yellow-300/45 border border-amber-400'
+                        : tool === 'image'
+                        ? 'bg-red-50/35 border-2 border-dashed border-[#C83228]'
                         : 'border-2 border-[#C83228]'
                     }`}
                   />
@@ -1808,6 +2294,151 @@ export function PdfEditorStudio({
                       }}
                       className="w-full accent-[#C83228]"
                     />
+                  </div>
+                )}
+
+                {selectedAnnotation.type === 'image' && (
+                  <div className="space-y-3" data-testid="inspector-image-controls">
+                    <div>
+                      <label
+                        htmlFor="inspector-img-width"
+                        className="flex items-center justify-between text-[12px] font-medium text-slate-700 mb-1"
+                      >
+                        <span>{t(locale, 'editorImageWidth')}</span>
+                        <span className="font-mono tabular-nums text-slate-500">
+                          {Math.round(selectedAnnotation.width * 100)}%
+                        </span>
+                      </label>
+                      <input
+                        id="inspector-img-width"
+                        type="range"
+                        min={5}
+                        max={95}
+                        step={1}
+                        value={Math.round(selectedAnnotation.width * 100)}
+                        onChange={(e) => {
+                          const nextW = Math.min(
+                            1 - selectedAnnotation.x,
+                            Number(e.target.value) / 100
+                          );
+                          if (keepAspect) {
+                            const natAspect =
+                              selectedAnnotation.naturalWidth &&
+                              selectedAnnotation.naturalHeight
+                                ? selectedAnnotation.naturalWidth /
+                                  selectedAnnotation.naturalHeight
+                                : (selectedAnnotation.width * canvasBox.width) /
+                                  Math.max(
+                                    1,
+                                    selectedAnnotation.height * canvasBox.height
+                                  );
+                            const pageRatio =
+                              canvasBox.width / Math.max(1, canvasBox.height);
+                            const nextH = Math.min(
+                              1 - selectedAnnotation.y,
+                              Math.max(0.03, (nextW * pageRatio) / natAspect)
+                            );
+                            updateAnnotation(selectedAnnotation.id, {
+                              width: nextW,
+                              height: nextH,
+                            });
+                          } else {
+                            updateAnnotation(selectedAnnotation.id, { width: nextW });
+                          }
+                        }}
+                        className="w-full accent-[#C83228]"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="inspector-img-height"
+                        className="flex items-center justify-between text-[12px] font-medium text-slate-700 mb-1"
+                      >
+                        <span>{t(locale, 'editorImageHeight')}</span>
+                        <span className="font-mono tabular-nums text-slate-500">
+                          {Math.round(selectedAnnotation.height * 100)}%
+                        </span>
+                      </label>
+                      <input
+                        id="inspector-img-height"
+                        type="range"
+                        min={3}
+                        max={95}
+                        step={1}
+                        value={Math.round(selectedAnnotation.height * 100)}
+                        onChange={(e) => {
+                          const nextH = Math.min(
+                            1 - selectedAnnotation.y,
+                            Number(e.target.value) / 100
+                          );
+                          if (keepAspect) {
+                            const natAspect =
+                              selectedAnnotation.naturalWidth &&
+                              selectedAnnotation.naturalHeight
+                                ? selectedAnnotation.naturalWidth /
+                                  selectedAnnotation.naturalHeight
+                                : (selectedAnnotation.width * canvasBox.width) /
+                                  Math.max(
+                                    1,
+                                    selectedAnnotation.height * canvasBox.height
+                                  );
+                            const pageRatio =
+                              canvasBox.width / Math.max(1, canvasBox.height);
+                            const nextW = Math.min(
+                              1 - selectedAnnotation.x,
+                              Math.max(0.04, (nextH * natAspect) / pageRatio)
+                            );
+                            updateAnnotation(selectedAnnotation.id, {
+                              width: nextW,
+                              height: nextH,
+                            });
+                          } else {
+                            updateAnnotation(selectedAnnotation.id, { height: nextH });
+                          }
+                        }}
+                        className="w-full accent-[#C83228]"
+                      />
+                    </div>
+
+                    <label className="inline-flex items-center gap-2 text-[12.5px] text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={keepAspect}
+                        onChange={(e) => setKeepAspect(e.target.checked)}
+                        className="w-4 h-4 accent-[#C83228]"
+                      />
+                      <span>{t(locale, 'editorKeepAspect')}</span>
+                    </label>
+
+                    {pageWhiteouts.length > 0 && (
+                      <button
+                        type="button"
+                        data-testid="inspector-fit-whiteout-btn"
+                        onClick={() => {
+                          const targetWo = findBestWhiteoutForImage(selectedAnnotation);
+                          if (!targetWo) return;
+                          const placement = computeNormalizedImagePlacement({
+                            anchorX: targetWo.x + targetWo.width / 2,
+                            anchorY: targetWo.y + targetWo.height / 2,
+                            naturalWidth:
+                              selectedAnnotation.naturalWidth ??
+                              Math.round(selectedAnnotation.width * canvasBox.width),
+                            naturalHeight:
+                              selectedAnnotation.naturalHeight ??
+                              Math.round(selectedAnnotation.height * canvasBox.height),
+                            pageWidth: canvasBox.width,
+                            pageHeight: canvasBox.height,
+                            targetWhiteout: targetWo,
+                          });
+                          updateAnnotation(selectedAnnotation.id, placement);
+                        }}
+                        className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-[12.5px] font-medium whitespace-nowrap"
+                      >
+                        <Maximize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        <span>{t(locale, 'editorImageFitWhiteout')}</span>
+                      </button>
+                    )}
                   </div>
                 )}
 

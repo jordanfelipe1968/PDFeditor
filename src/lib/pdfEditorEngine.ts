@@ -40,6 +40,95 @@ function decodeDataUrlToBytes(dataUrl: string): {
 }
 
 /**
+ * Computes the centered, aspect-ratio-preserving ("object-contain") rectangle
+ * inside a target PDF box so saved images match the editor preview with zero stretching.
+ */
+export function computeContainedImageRect(
+  boxX: number,
+  boxY: number,
+  boxW: number,
+  boxH: number,
+  imgW: number,
+  imgH: number
+): { x: number; y: number; width: number; height: number } {
+  const safeBoxW = Math.max(1, boxW);
+  const safeBoxH = Math.max(1, boxH);
+  if (imgW <= 0 || imgH <= 0) {
+    return { x: boxX, y: boxY, width: safeBoxW, height: safeBoxH };
+  }
+  const scale = Math.min(safeBoxW / imgW, safeBoxH / imgH);
+  const width = imgW * scale;
+  const height = imgH * scale;
+  return {
+    x: boxX + (safeBoxW - width) / 2,
+    y: boxY + (safeBoxH - height) / 2,
+    width,
+    height,
+  };
+}
+
+/**
+ * Computes normalized (0..1) image box placement on a PDF page of size (pageW x pageH).
+ * When a target whiteout rectangle is supplied, fits and centers the image cleanly inside
+ * the whiteout bounds while preserving natural aspect ratio.
+ */
+export function computeNormalizedImagePlacement(params: {
+  anchorX: number;
+  anchorY: number;
+  naturalWidth: number;
+  naturalHeight: number;
+  pageWidth: number;
+  pageHeight: number;
+  targetWhiteout?: { x: number; y: number; width: number; height: number } | null;
+  defaultWidthFraction?: number;
+}): { x: number; y: number; width: number; height: number } {
+  const pageW = Math.max(1, params.pageWidth);
+  const pageH = Math.max(1, params.pageHeight);
+  const natW = Math.max(1, params.naturalWidth);
+  const natH = Math.max(1, params.naturalHeight);
+  const imgAspect = natW / natH;
+
+  if (params.targetWhiteout) {
+    const wo = params.targetWhiteout;
+    // Slight inset (2% of box, capped at 0.004) so image sits cleanly inside whiteout borders
+    const padX = Math.min(0.004, wo.width * 0.02);
+    const padY = Math.min(0.004, wo.height * 0.02);
+    const availWpx = Math.max(8, (wo.width - padX * 2) * pageW);
+    const availHpx = Math.max(8, (wo.height - padY * 2) * pageH);
+    const contained = computeContainedImageRect(
+      (wo.x + padX) * pageW,
+      (wo.y + padY) * pageH,
+      availWpx,
+      availHpx,
+      natW,
+      natH
+    );
+    return {
+      x: Math.max(0, Math.min(1 - 0.02, contained.x / pageW)),
+      y: Math.max(0, Math.min(1 - 0.02, contained.y / pageH)),
+      width: Math.max(0.02, Math.min(1, contained.width / pageW)),
+      height: Math.max(0.02, Math.min(1, contained.height / pageH)),
+    };
+  }
+
+  // Standalone placement centered at anchorX/anchorY with exact aspect ratio
+  const maxWidthFrac = params.defaultWidthFraction ?? 0.3;
+  const maxHeightFrac = 0.32;
+  let widthPx = maxWidthFrac * pageW;
+  let heightPx = widthPx / imgAspect;
+  if (heightPx > maxHeightFrac * pageH) {
+    heightPx = maxHeightFrac * pageH;
+    widthPx = heightPx * imgAspect;
+  }
+
+  const width = Math.max(0.04, Math.min(0.92, widthPx / pageW));
+  const height = Math.max(0.03, Math.min(0.92, heightPx / pageH));
+  const x = Math.max(0, Math.min(1 - width, params.anchorX - width / 2));
+  const y = Math.max(0, Math.min(1 - height, params.anchorY - height / 2));
+  return { x, y, width, height };
+}
+
+/**
  * Permanently commits interactive editor annotations (text, whiteout, image,
  * freehand paths, highlights, shapes, sticky notes, URI links, and AcroForm fields)
  * into the PDF binary via pdf-lib.
@@ -68,10 +157,25 @@ export async function commitEditorAnnotations(
     return candidate;
   };
 
-  const orderedAnnotations = [
-    ...annotations.filter((a) => a.type === 'whiteout'),
-    ...annotations.filter((a) => a.type !== 'whiteout'),
-  ];
+  const layerPriority = (type: PdfEditorAnnotation['type']): number => {
+    switch (type) {
+      case 'whiteout':
+        return 0;
+      case 'highlight':
+        return 1;
+      case 'shape':
+      case 'freehand':
+        return 2;
+      case 'image':
+        return 3;
+      default:
+        return 4;
+    }
+  };
+
+  const orderedAnnotations = [...annotations].sort(
+    (a, b) => layerPriority(a.type) - layerPriority(b.type)
+  );
 
   for (const ann of orderedAnnotations) {
     const pageIdx = ann.pageNumber - 1;
@@ -205,11 +309,19 @@ export async function commitEditorAnnotations(
           decoded.mime === 'image/png'
             ? await doc.embedPng(decoded.bytes)
             : await doc.embedJpg(decoded.bytes);
+        const fitted = computeContainedImageRect(
+          px,
+          pyBottom,
+          pw,
+          ph,
+          embedded.width,
+          embedded.height
+        );
         page.drawImage(embedded, {
-          x: px,
-          y: pyBottom,
-          width: pw,
-          height: ph,
+          x: fitted.x,
+          y: fitted.y,
+          width: fitted.width,
+          height: fitted.height,
         });
         break;
       }
