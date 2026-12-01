@@ -4,6 +4,7 @@ import {
   PDFName,
   PDFString,
   StandardFonts,
+  degrees,
   rgb,
 } from 'pdf-lib';
 import type { PdfEditorAnnotation } from '../types/pdf';
@@ -283,6 +284,61 @@ export async function commitEditorAnnotations(
         break;
       }
 
+      case 'strikeout': {
+        const strokeColor = hexToPdfRgb(ann.color ?? '#C83228');
+        const midY = pyBottom + ph / 2;
+        page.drawLine({
+          start: { x: px, y: midY },
+          end: { x: px + pw, y: midY },
+          thickness: Math.max(1.5, ann.strokeWidth ?? 2),
+          color: strokeColor,
+        });
+        break;
+      }
+
+      case 'underline': {
+        const strokeColor = hexToPdfRgb(ann.color ?? '#1D4ED8');
+        const lineY = pyBottom + 1.5;
+        page.drawLine({
+          start: { x: px, y: lineY },
+          end: { x: px + pw, y: lineY },
+          thickness: Math.max(1.5, ann.strokeWidth ?? 2),
+          color: strokeColor,
+        });
+        break;
+      }
+
+      case 'insert-caret': {
+        const caretColor = hexToPdfRgb(ann.color ?? '#1D4ED8');
+        const caretW = 10;
+        const caretH = 9;
+        // Classic proofreading insertion caret (^)
+        page.drawLine({
+          start: { x: px, y: pyBottom },
+          end: { x: px + caretW / 2, y: pyBottom + caretH },
+          thickness: 1.8,
+          color: caretColor,
+        });
+        page.drawLine({
+          start: { x: px + caretW / 2, y: pyBottom + caretH },
+          end: { x: px + caretW, y: pyBottom },
+          thickness: 1.8,
+          color: caretColor,
+        });
+        const insertText = sanitizeWinAnsi(ann.text ?? '').trim();
+        if (insertText) {
+          page.drawText(insertText, {
+            x: px + caretW + 5,
+            y: pyBottom + 2,
+            size: 10,
+            font: fontBold,
+            color: caretColor,
+            maxWidth: Math.max(80, pw - caretW - 5),
+          });
+        }
+        break;
+      }
+
       case 'freehand': {
         const pts = ann.points ?? [];
         if (pts.length < 2) break;
@@ -430,6 +486,146 @@ export async function commitEditorAnnotations(
       }
     }
   }
+
+  doc.setCreator('PDFCraft Studio');
+  const saved = await doc.save();
+  return {
+    bytes: new Uint8Array(saved),
+    pageCount: doc.getPageCount(),
+  };
+}
+
+export type SinglePageMutation =
+  | { kind: 'rotate-left' }
+  | { kind: 'rotate-right' }
+  | { kind: 'delete' }
+  | { kind: 'move'; targetPageNumber: number };
+
+/**
+ * Performs an immediate single-page structural operation (Move, Delete, Rotate Left/Right)
+ * directly from the Editor's Page tab.
+ */
+export async function mutateSinglePdfPage(
+  sourceBytes: Uint8Array,
+  pageNumber1Based: number,
+  action: SinglePageMutation
+): Promise<{ bytes: Uint8Array; pageCount: number; nextPageNumber: number }> {
+  const srcDoc = await PDFDocument.load(sourceBytes, { ignoreEncryption: true });
+  const total = srcDoc.getPageCount();
+  const idx = Math.min(Math.max(0, pageNumber1Based - 1), total - 1);
+
+  if (action.kind === 'rotate-left' || action.kind === 'rotate-right') {
+    const page = srcDoc.getPage(idx);
+    const delta = action.kind === 'rotate-left' ? -90 : 90;
+    const nextAngle = (((page.getRotation().angle + delta) % 360) + 360) % 360;
+    page.setRotation(degrees(nextAngle));
+    const saved = await srcDoc.save();
+    return {
+      bytes: new Uint8Array(saved),
+      pageCount: total,
+      nextPageNumber: idx + 1,
+    };
+  }
+
+  if (action.kind === 'delete') {
+    if (total <= 1) {
+      throw new Error('Cannot delete the last remaining page.');
+    }
+    srcDoc.removePage(idx);
+    const saved = await srcDoc.save();
+    const newTotal = srcDoc.getPageCount();
+    return {
+      bytes: new Uint8Array(saved),
+      pageCount: newTotal,
+      nextPageNumber: Math.min(idx + 1, newTotal),
+    };
+  }
+
+  // Move current page to target 1-based position
+  const targetIdx = Math.min(Math.max(0, action.targetPageNumber - 1), total - 1);
+  if (targetIdx === idx) {
+    return {
+      bytes: new Uint8Array(sourceBytes),
+      pageCount: total,
+      nextPageNumber: idx + 1,
+    };
+  }
+
+  const order = Array.from({ length: total }, (_, i) => i);
+  const [moved] = order.splice(idx, 1);
+  order.splice(targetIdx, 0, moved);
+
+  const outDoc = await PDFDocument.create();
+  outDoc.setCreator('PDFCraft Studio');
+  const copied = await outDoc.copyPages(srcDoc, order);
+  for (const page of copied) {
+    outDoc.addPage(page);
+  }
+  const saved = await outDoc.save();
+  return {
+    bytes: new Uint8Array(saved),
+    pageCount: outDoc.getPageCount(),
+    nextPageNumber: targetIdx + 1,
+  };
+}
+
+/**
+ * Appends either a blank page matching the last page's dimensions OR all pages
+ * from another PDF document onto the end of the current PDF.
+ */
+export async function appendBlankOrDocumentToPdf(
+  sourceBytes: Uint8Array,
+  appendBytes?: Uint8Array | null
+): Promise<{ bytes: Uint8Array; pageCount: number; nextPageNumber: number }> {
+  const doc = await PDFDocument.load(sourceBytes, { ignoreEncryption: true });
+  const prevCount = doc.getPageCount();
+
+  if (appendBytes && appendBytes.byteLength > 0) {
+    const extraDoc = await PDFDocument.load(appendBytes, { ignoreEncryption: true });
+    const indices = extraDoc.getPageIndices();
+    const copied = await doc.copyPages(extraDoc, indices);
+    for (const page of copied) {
+      doc.addPage(page);
+    }
+  } else {
+    const lastPage = doc.getPage(Math.max(0, prevCount - 1));
+    const { width, height } = lastPage.getSize();
+    doc.addPage([width, height]);
+  }
+
+  doc.setCreator('PDFCraft Studio');
+  const saved = await doc.save();
+  return {
+    bytes: new Uint8Array(saved),
+    pageCount: doc.getPageCount(),
+    nextPageNumber: prevCount + 1,
+  };
+}
+
+/**
+ * Crops a single page using a top-down normalized rectangle (0..1) drawn on the canvas.
+ */
+export async function cropSinglePdfPageByRect(
+  sourceBytes: Uint8Array,
+  pageNumber1Based: number,
+  rect: { x: number; y: number; width: number; height: number }
+): Promise<{ bytes: Uint8Array; pageCount: number }> {
+  if (rect.width < 0.05 || rect.height < 0.05) {
+    throw new Error('Crop selection is too small.');
+  }
+
+  const doc = await PDFDocument.load(sourceBytes, { ignoreEncryption: true });
+  const idx = Math.min(Math.max(0, pageNumber1Based - 1), doc.getPageCount() - 1);
+  const page = doc.getPage(idx);
+  const { width: pageW, height: pageH } = page.getSize();
+
+  const cropX = Math.max(0, Math.min(pageW - 36, rect.x * pageW));
+  const cropW = Math.max(36, Math.min(pageW - cropX, rect.width * pageW));
+  const cropH = Math.max(36, Math.min(pageH, rect.height * pageH));
+  const cropY = Math.max(0, Math.min(pageH - cropH, pageH - (rect.y + rect.height) * pageH));
+
+  page.setCropBox(cropX, cropY, cropW, cropH);
+  page.setMediaBox(cropX, cropY, cropW, cropH);
 
   doc.setCreator('PDFCraft Studio');
   const saved = await doc.save();

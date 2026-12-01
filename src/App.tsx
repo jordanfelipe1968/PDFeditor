@@ -45,6 +45,7 @@ import { DocxStudio } from './components/DocxStudio';
 import { OcrStudio } from './components/OcrStudio';
 import { CompareStudio } from './components/CompareStudio';
 import { LayoutExportStudio } from './components/LayoutExportStudio';
+import { AboutModal } from './components/AboutModal';
 
 export default function App() {
   const [locale, setLocale] = useState<Locale>(() => loadSavedLocale());
@@ -61,6 +62,7 @@ export default function App() {
   });
   const [loading, setLoading] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [notice, setNotice] = useState<OperationNotice | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -504,6 +506,7 @@ export default function App() {
           }
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onTriggerImport={triggerFilePicker}
+          onOpenAbout={() => setAboutOpen(true)}
         />
 
         {/* Operation Feedback Notice */}
@@ -697,7 +700,30 @@ export default function App() {
             />
           )}
         </main>
+
+        <footer
+          data-testid="app-footer-watermark"
+          className="mt-auto border-t border-slate-200 bg-white/90 px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-slate-500"
+        >
+          <span className="font-mono text-[11.5px] text-slate-400">
+            PDFCraft Studio · v1.5.0
+          </span>
+          <span className="font-medium tracking-wide text-slate-500/90 select-none">
+            {t(locale, 'footerWatermark')}
+          </span>
+          <button
+            type="button"
+            onClick={() => setAboutOpen(true)}
+            className="text-slate-600 hover:text-[#C83228] font-medium transition-colors whitespace-nowrap"
+          >
+            {t(locale, 'aboutBtn')}
+          </button>
+        </footer>
       </div>
+
+      {aboutOpen && (
+        <AboutModal locale={locale} onClose={() => setAboutOpen(false)} />
+      )}
     </div>
   );
 }

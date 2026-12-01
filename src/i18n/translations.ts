@@ -406,6 +406,37 @@ const ptBR = {
   editorImageWidth: 'Largura',
   editorImageHeight: 'Altura',
   editorKeepAspect: 'Manter proporção',
+
+  // PDFescape Annotate + Page Tab Tools
+  editorTabPage: 'Página',
+  toolInsertCaret: 'Inserir',
+  toolStrikeout: 'Tachado',
+  toolUnderline: 'Sublinhado',
+  toolPageMove: 'Mover',
+  toolPageDelete: 'Excluir',
+  toolPageRotateLeft: 'Girar Esq.',
+  toolPageRotateRight: 'Girar Dir.',
+  toolPageAppend: 'Anexar',
+  toolPageCrop: 'Recortar',
+  pageMoveTarget: 'Mover página {current} para posição',
+  pageMoveApply: 'Aplicar posição',
+  pageAppendBlank: 'Anexar página em branco',
+  pageAppendFromLib: 'Anexar PDF da biblioteca',
+  pageAppendApply: 'Anexar PDF',
+  pageCropHint: 'Arraste sobre a página para demarcar a área que deseja manter.',
+  pageCropApply: 'Aplicar recorte',
+  pageCropClear: 'Limpar seleção',
+  pageActionSuccess: 'Página atualizada em "{name}".',
+  pageDeleteSingleError: 'O documento precisa ter pelo menos 1 página.',
+
+  // About Modal (User Guide + Version History) & Footer Watermark
+  aboutBtn: 'Sobre',
+  aboutTitle: 'Sobre o PDFCraft Studio',
+  aboutSubtitle: 'Suíte completa de edição, conversão, OCR e gerenciamento de PDFs 100% local no navegador.',
+  aboutTabGuide: 'Guia de Funcionamento',
+  aboutTabChangelog: 'Histórico de Versões',
+  aboutClose: 'Fechar',
+  footerWatermark: 'criado por Jordan Felipe',
 } as const;
 
 export type TranslationKey = keyof typeof ptBR;
@@ -806,6 +837,37 @@ const enUS: TranslationDictionary = {
   editorImageWidth: 'Width',
   editorImageHeight: 'Height',
   editorKeepAspect: 'Keep aspect ratio',
+
+  // PDFescape Annotate + Page Tab Tools
+  editorTabPage: 'Page',
+  toolInsertCaret: 'Insert',
+  toolStrikeout: 'Strikeout',
+  toolUnderline: 'Underline',
+  toolPageMove: 'Move',
+  toolPageDelete: 'Delete',
+  toolPageRotateLeft: 'Rotate Left',
+  toolPageRotateRight: 'Rotate Right',
+  toolPageAppend: 'Append',
+  toolPageCrop: 'Crop',
+  pageMoveTarget: 'Move page {current} to position',
+  pageMoveApply: 'Apply move',
+  pageAppendBlank: 'Append blank page',
+  pageAppendFromLib: 'Append PDF from library',
+  pageAppendApply: 'Append PDF',
+  pageCropHint: 'Drag across the page to select the area you want to keep.',
+  pageCropApply: 'Apply crop',
+  pageCropClear: 'Clear selection',
+  pageActionSuccess: 'Page updated in "{name}".',
+  pageDeleteSingleError: 'The document must keep at least 1 page.',
+
+  // About Modal (User Guide + Version History) & Footer Watermark
+  aboutBtn: 'About',
+  aboutTitle: 'About PDFCraft Studio',
+  aboutSubtitle: 'Complete browser-local suite for PDF editing, conversion, OCR, and document management.',
+  aboutTabGuide: 'User Guide',
+  aboutTabChangelog: 'Version History',
+  aboutClose: 'Close',
+  footerWatermark: 'criado por Jordan Felipe',
 };
 
 const koKO: TranslationDictionary = {
@@ -1203,6 +1265,37 @@ const koKO: TranslationDictionary = {
   editorImageWidth: '너비',
   editorImageHeight: '높이',
   editorKeepAspect: '가로세로 비율 유지',
+
+  // PDFescape Annotate + Page Tab Tools
+  editorTabPage: '페이지',
+  toolInsertCaret: '삽입 기호',
+  toolStrikeout: '취소선',
+  toolUnderline: '밑줄',
+  toolPageMove: '이동',
+  toolPageDelete: '삭제',
+  toolPageRotateLeft: '왼쪽 회전',
+  toolPageRotateRight: '오른쪽 회전',
+  toolPageAppend: '추가',
+  toolPageCrop: '자르기',
+  pageMoveTarget: '{current}페이지를 이동할 위치',
+  pageMoveApply: '이동 적용',
+  pageAppendBlank: '빈 페이지 추가',
+  pageAppendFromLib: '라이브러리 PDF 추가',
+  pageAppendApply: 'PDF 추가',
+  pageCropHint: '페이지에서 드래그하여 남길 영역을 선택하세요.',
+  pageCropApply: '자르기 적용',
+  pageCropClear: '선택 해제',
+  pageActionSuccess: '"{name}"의 페이지가 업데이트되었습니다.',
+  pageDeleteSingleError: '문서에는 최소 1페이지가 필요합니다.',
+
+  // About Modal (User Guide + Version History) & Footer Watermark
+  aboutBtn: '정보',
+  aboutTitle: 'PDFCraft Studio 정보',
+  aboutSubtitle: '브라우저에서 100% 로컬로 실행되는 PDF 편집, 변환, OCR 및 문서 관리 스튜디오.',
+  aboutTabGuide: '사용 가이드',
+  aboutTabChangelog: '버전 기록',
+  aboutClose: '닫기',
+  footerWatermark: 'criado por Jordan Felipe',
 };
 
 export const TRANSLATIONS: Record<Locale, TranslationDictionary> = {

@@ -25,7 +25,11 @@ export type EditorToolMode =
   | 'form-dropdown'
   | 'highlight'
   | 'note'
-  | 'shape';
+  | 'insert-caret'
+  | 'strikeout'
+  | 'underline'
+  | 'shape'
+  | 'crop';
 
 export type ShapeKind = 'rect' | 'ellipse';
 
@@ -48,6 +52,9 @@ export interface PdfEditorAnnotation {
     | 'form-dropdown'
     | 'highlight'
     | 'note'
+    | 'insert-caret'
+    | 'strikeout'
+    | 'underline'
     | 'shape';
   x: number; // 0..1 top-left X
   y: number; // 0..1 top-left Y

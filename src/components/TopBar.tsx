@@ -1,4 +1,4 @@
-import { Menu, Upload } from 'lucide-react';
+import { Info, Menu, Upload } from 'lucide-react';
 import type { Locale, PdfFolder, WorkspaceView } from '../types/pdf';
 import { getFolderDisplayName, t } from '../i18n/translations';
 
@@ -10,6 +10,7 @@ interface TopBarProps {
   activeFileName?: string;
   onOpenMobileMenu: () => void;
   onTriggerImport: () => void;
+  onOpenAbout: () => void;
 }
 
 export function TopBar({
@@ -20,6 +21,7 @@ export function TopBar({
   activeFileName,
   onOpenMobileMenu,
   onTriggerImport,
+  onOpenAbout,
 }: TopBarProps) {
   const viewLabel = (() => {
     switch (activeView) {
@@ -37,10 +39,6 @@ export function TopBar({
         return t(locale, 'navDocx');
       case 'ocr':
         return t(locale, 'navOcr');
-      case 'compare':
-        return t(locale, 'navCompare');
-      case 'export':
-        return t(locale, 'navExport');
       case 'stamp':
         return t(locale, 'navStamp');
       case 'viewer':
@@ -91,7 +89,17 @@ export function TopBar({
         </nav>
       </div>
 
-      <div className="flex items-center gap-3 shrink-0">
+      <div className="flex items-center gap-2.5 shrink-0">
+        <button
+          type="button"
+          data-testid="open-about-btn"
+          onClick={onOpenAbout}
+          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0"
+        >
+          <Info className="w-4 h-4 shrink-0 text-slate-500" aria-hidden="true" />
+          <span>{t(locale, 'aboutBtn')}</span>
+        </button>
+
         <button
           type="button"
           onClick={onTriggerImport}

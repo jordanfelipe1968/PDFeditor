@@ -10,8 +10,10 @@ import {
   ChevronLeft,
   ChevronRight,
   Copy,
+  Crop,
   Download,
   Eraser,
+  FilePlus2,
   FileSignature,
   FormInput,
   Highlighter,
@@ -20,14 +22,20 @@ import {
   Maximize2,
   MousePointer2,
   Move,
+  MoveVertical,
   PenTool,
   Printer,
   Redo2,
+  RotateCcw,
+  RotateCw,
   Save,
   Square,
   StickyNote,
+  Strikethrough,
+  TextCursorInput,
   Trash2,
   Type,
+  Underline,
   Undo2,
   X,
   ZoomIn,
@@ -44,8 +52,12 @@ import type {
 import { t } from '../i18n/translations';
 import { renderPdfPageToCanvas } from '../lib/pdfRenderer';
 import {
+  appendBlankOrDocumentToPdf,
   commitEditorAnnotations,
   computeNormalizedImagePlacement,
+  cropSinglePdfPageByRect,
+  mutateSinglePdfPage,
+  type SinglePageMutation,
 } from '../lib/pdfEditorEngine';
 import { ensurePdfExtension } from '../lib/pdfEngine';
 import { SignaturePadModal } from './SignaturePadModal';
@@ -143,7 +155,7 @@ export function PdfEditorStudio({
     [files, activeFileId]
   );
 
-  const [toolTab, setToolTab] = useState<'insert' | 'annotate'>('insert');
+  const [toolTab, setToolTab] = useState<'insert' | 'annotate' | 'page'>('insert');
   const [tool, setTool] = useState<EditorToolMode>('text');
   const [formSubKind, setFormSubKind] = useState<
     'form-text' | 'form-checkbox' | 'form-dropdown'
@@ -155,6 +167,18 @@ export function PdfEditorStudio({
   const [pendingSignatureUrl, setPendingSignatureUrl] = useState<string | null>(null);
   const [signatureModalOpen, setSignatureModalOpen] = useState(false);
   const [keepAspect, setKeepAspect] = useState(true);
+
+  // Page-tab interactive state (Move, Append, Crop)
+  const [pageActionPanel, setPageActionPanel] = useState<'move' | 'append' | null>(null);
+  const [moveTargetPage, setMoveTargetPage] = useState(1);
+  const [appendSourceFileId, setAppendSourceFileId] = useState('');
+  const [pendingCropRect, setPendingCropRect] = useState<{
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  } | null>(null);
+  const [pageBusy, setPageBusy] = useState(false);
 
   const [pageNumber, setPageNumber] = useState(1);
   const [zoom, setZoom] = useState(1.0);
@@ -195,19 +219,47 @@ export function PdfEditorStudio({
   const overlayRef = useRef<HTMLDivElement | null>(null);
   const imageInputRef = useRef<HTMLInputElement | null>(null);
   const lastCursorRef = useRef<NormalizedPoint>({ x: 0.5, y: 0.45 });
+  const pendingNextPageRef = useRef<number | null>(null);
 
-  // Reset annotations when switching active file
+  // Reset annotations when switching active file (preserve page number on in-place page ops)
   useEffect(() => {
-    setPageNumber(1);
+    if (pendingNextPageRef.current !== null) {
+      const target = Math.max(
+        1,
+        Math.min(activeFile?.pageCount ?? 1, pendingNextPageRef.current)
+      );
+      pendingNextPageRef.current = null;
+      setPageNumber(target);
+    } else {
+      setPageNumber(1);
+    }
     setAnnotations([]);
     setRedoStack([]);
     setSelectedId(null);
     setEditingId(null);
-  }, [activeFile?.id, activeFile?.updatedAt]);
+    setPendingCropRect(null);
+  }, [activeFile?.id, activeFile?.updatedAt, activeFile?.pageCount]);
 
-  // Exit inline editing cleanly when switching tool or page
+  // Keep page-tab move target and append source synced
+  useEffect(() => {
+    setMoveTargetPage(pageNumber);
+  }, [pageNumber]);
+
+  useEffect(() => {
+    const others = files.filter((f) => f.id !== activeFile?.id);
+    if (others.length > 0 && !others.some((f) => f.id === appendSourceFileId)) {
+      setAppendSourceFileId(others[0].id);
+    } else if (others.length === 0) {
+      setAppendSourceFileId('');
+    }
+  }, [files, activeFile?.id, appendSourceFileId]);
+
+  // Exit inline editing and crop preview cleanly when switching tool or page
   useEffect(() => {
     setEditingId(null);
+    if (tool !== 'crop') {
+      setPendingCropRect(null);
+    }
   }, [tool, pageNumber]);
 
   // Render active PDF page via pdfjs-dist
@@ -495,7 +547,14 @@ export function PdfEditorStudio({
       return;
     }
 
-    if (tool === 'whiteout' || tool === 'highlight' || tool === 'shape') {
+    if (
+      tool === 'whiteout' ||
+      tool === 'highlight' ||
+      tool === 'shape' ||
+      tool === 'strikeout' ||
+      tool === 'underline' ||
+      tool === 'crop'
+    ) {
       setDraftRect({ startX: pt.x, startY: pt.y, curX: pt.x, curY: pt.y });
       return;
     }
@@ -510,7 +569,7 @@ export function PdfEditorStudio({
       return;
     }
 
-    // Instant placement tools: text, signature, link, form fields, sticky note
+    // Instant placement tools: text, insert-caret, signature, link, form fields, sticky note
     const id = `ann-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     let created: PdfEditorAnnotation | null = null;
 
@@ -527,6 +586,19 @@ export function PdfEditorStudio({
         fontSize: 14,
         bold: false,
         color: activeColor,
+      };
+    } else if (tool === 'insert-caret') {
+      created = {
+        id,
+        pageNumber,
+        type: 'insert-caret',
+        x: Math.min(0.68, pt.x),
+        y: Math.min(0.92, pt.y),
+        width: 0.28,
+        height: 0.042,
+        text: '',
+        fontSize: 12,
+        color: HIGHLIGHT_COLORS.includes(activeColor) ? '#C83228' : activeColor,
       };
     } else if (tool === 'signature') {
       if (!pendingSignatureUrl) {
@@ -612,6 +684,7 @@ export function PdfEditorStudio({
       setSelectedId(created.id);
       if (
         created.type === 'text' ||
+        created.type === 'insert-caret' ||
         created.type === 'note' ||
         created.type === 'form-text'
       ) {
@@ -802,10 +875,34 @@ export function PdfEditorStudio({
         return;
       }
 
+      if (tool === 'crop') {
+        const cropX = Math.max(0, Math.min(0.9, Math.min(draftRect.startX, draftRect.curX)));
+        const cropY = Math.max(0, Math.min(0.9, Math.min(draftRect.startY, draftRect.curY)));
+        const cropW = Math.min(1 - cropX, Math.max(0.1, dx));
+        const cropH = Math.min(1 - cropY, Math.max(0.1, dy));
+        setPendingCropRect({
+          x: cropX,
+          y: cropY,
+          width: cropW,
+          height: cropH,
+        });
+        setDraftRect(null);
+        return;
+      }
+
       const x = Math.min(draftRect.startX, draftRect.curX);
       const y = Math.min(draftRect.startY, draftRect.curY);
       const width = Math.max(0.08, dx);
-      const height = Math.max(0.035, dy);
+      const height =
+        tool === 'strikeout' || tool === 'underline'
+          ? Math.max(0.022, dy)
+          : Math.max(0.035, dy);
+
+      const safeInkColor = HIGHLIGHT_COLORS.includes(activeColor)
+        ? tool === 'underline'
+          ? '#1D4ED8'
+          : '#C83228'
+        : activeColor;
 
       const created: PdfEditorAnnotation =
         tool === 'whiteout'
@@ -823,6 +920,30 @@ export function PdfEditorStudio({
                 ? activeColor
                 : '#FDE047',
             }
+          : tool === 'strikeout'
+          ? {
+              id,
+              pageNumber,
+              type: 'strikeout',
+              x,
+              y,
+              width,
+              height,
+              color: safeInkColor,
+              strokeWidth,
+            }
+          : tool === 'underline'
+          ? {
+              id,
+              pageNumber,
+              type: 'underline',
+              x,
+              y,
+              width,
+              height,
+              color: safeInkColor,
+              strokeWidth,
+            }
           : {
               id,
               pageNumber,
@@ -831,7 +952,7 @@ export function PdfEditorStudio({
               y,
               width,
               height,
-              color: activeColor,
+              color: safeInkColor,
               strokeWidth,
               shapeKind,
             };
@@ -884,6 +1005,65 @@ export function PdfEditorStudio({
       }
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handlePageMutate = async (action: SinglePageMutation) => {
+    if (!activeFile || pageBusy) return;
+    if (action.kind === 'delete' && activeFile.pageCount <= 1) {
+      onNotify('error', t(locale, 'pageDeleteSingleError'));
+      return;
+    }
+    setPageBusy(true);
+    try {
+      const result = await mutateSinglePdfPage(activeFile.bytes, pageNumber, action);
+      pendingNextPageRef.current = result.nextPageNumber;
+      await onReplaceFileBytes(activeFile.id, result.bytes, result.pageCount);
+      setPageActionPanel(null);
+      onNotify('success', t(locale, 'pageActionSuccess', { name: activeFile.name }));
+    } catch {
+      onNotify('error', t(locale, 'pageDeleteSingleError'));
+    } finally {
+      setPageBusy(false);
+    }
+  };
+
+  const handlePageAppend = async (sourceFileId?: string) => {
+    if (!activeFile || pageBusy) return;
+    setPageBusy(true);
+    try {
+      const sourceFile = sourceFileId
+        ? files.find((f) => f.id === sourceFileId)
+        : undefined;
+      const result = await appendBlankOrDocumentToPdf(
+        activeFile.bytes,
+        sourceFile?.bytes
+      );
+      pendingNextPageRef.current = activeFile.pageCount + 1;
+      await onReplaceFileBytes(activeFile.id, result.bytes, result.pageCount);
+      setPageActionPanel(null);
+      onNotify('success', t(locale, 'pageActionSuccess', { name: activeFile.name }));
+    } finally {
+      setPageBusy(false);
+    }
+  };
+
+  const handleApplyCrop = async () => {
+    if (!activeFile || !pendingCropRect || pageBusy) return;
+    setPageBusy(true);
+    try {
+      const result = await cropSinglePdfPageByRect(
+        activeFile.bytes,
+        pageNumber,
+        pendingCropRect
+      );
+      pendingNextPageRef.current = pageNumber;
+      await onReplaceFileBytes(activeFile.id, result.bytes, result.pageCount);
+      setPendingCropRect(null);
+      setTool('select');
+      onNotify('success', t(locale, 'pageActionSuccess', { name: activeFile.name }));
+    } finally {
+      setPageBusy(false);
     }
   };
 
@@ -990,18 +1170,23 @@ export function PdfEditorStudio({
 
       {/* Main 3-column PDFescape-inspired workspace: Toolbox | Page Canvas | Inspector */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        {/* Left Toolbox (PDFescape Insert + Annotate grid) */}
+        {/* Left Toolbox (PDFescape Insert + Annotate + Page grids) */}
         <aside className="xl:col-span-3 bg-white border border-slate-200 rounded-lg overflow-hidden">
           <div
             role="tablist"
-            className="grid grid-cols-2 border-b border-slate-200 bg-slate-50/70"
+            className="grid grid-cols-3 border-b border-slate-200 bg-slate-50/70"
           >
             <button
               type="button"
               role="tab"
+              data-testid="editor-tab-insert"
               aria-selected={toolTab === 'insert'}
-              onClick={() => setToolTab('insert')}
-              className={`py-2.5 text-[13px] font-semibold transition-colors whitespace-nowrap ${
+              onClick={() => {
+                setToolTab('insert');
+                setPageActionPanel(null);
+                if (tool === 'crop') setTool('select');
+              }}
+              className={`py-2.5 text-[12.5px] font-semibold transition-colors whitespace-nowrap ${
                 toolTab === 'insert'
                   ? 'bg-white text-[#C83228] border-b-2 border-[#C83228]'
                   : 'text-slate-600 hover:text-slate-900'
@@ -1012,15 +1197,34 @@ export function PdfEditorStudio({
             <button
               type="button"
               role="tab"
+              data-testid="editor-tab-annotate"
               aria-selected={toolTab === 'annotate'}
-              onClick={() => setToolTab('annotate')}
-              className={`py-2.5 text-[13px] font-semibold transition-colors whitespace-nowrap ${
+              onClick={() => {
+                setToolTab('annotate');
+                setPageActionPanel(null);
+                if (tool === 'crop') setTool('select');
+              }}
+              className={`py-2.5 text-[12.5px] font-semibold transition-colors whitespace-nowrap ${
                 toolTab === 'annotate'
                   ? 'bg-white text-[#C83228] border-b-2 border-[#C83228]'
                   : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               {t(locale, 'editorTabAnnotate')}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              data-testid="editor-tab-page"
+              aria-selected={toolTab === 'page'}
+              onClick={() => setToolTab('page')}
+              className={`py-2.5 text-[12.5px] font-semibold transition-colors whitespace-nowrap ${
+                toolTab === 'page'
+                  ? 'bg-white text-[#C83228] border-b-2 border-[#C83228]'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {t(locale, 'editorTabPage')}
             </button>
           </div>
 
@@ -1144,52 +1348,337 @@ export function PdfEditorStudio({
                   <span className="truncate">{t(locale, 'toolSignature')}</span>
                 </button>
               </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-2" data-testid="editor-annotate-grid">
+            ) : toolTab === 'annotate' ? (
+              <div className="grid grid-cols-2 gap-1.5" data-testid="editor-annotate-grid">
                 <button
                   type="button"
-                  onClick={() => {
-                    setTool('highlight');
-                    setActiveColor('#FDE047');
-                  }}
-                  aria-pressed={tool === 'highlight'}
-                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-md border text-[13px] font-medium transition-colors whitespace-nowrap ${
-                    tool === 'highlight'
-                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
-                  }`}
-                >
-                  <Highlighter className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{t(locale, 'toolHighlight')}</span>
-                </button>
-
-                <button
-                  type="button"
+                  data-testid="editor-tool-note"
                   onClick={() => setTool('note')}
                   aria-pressed={tool === 'note'}
-                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-md border text-[13px] font-medium transition-colors whitespace-nowrap ${
+                  className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[11.5px] font-medium transition-colors whitespace-nowrap ${
                     tool === 'note'
                       ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
-                  <StickyNote className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{t(locale, 'toolNote')}</span>
+                  <StickyNote className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{t(locale, 'toolNote')}</span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => setTool('shape')}
+                  data-testid="editor-tool-highlight"
+                  onClick={() => {
+                    setTool('highlight');
+                    setActiveColor('#FDE047');
+                  }}
+                  aria-pressed={tool === 'highlight'}
+                  className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[11.5px] font-medium transition-colors whitespace-nowrap ${
+                    tool === 'highlight'
+                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <Highlighter className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{t(locale, 'toolHighlight')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="editor-tool-insert-caret"
+                  onClick={() => {
+                    setTool('insert-caret');
+                    if (HIGHLIGHT_COLORS.includes(activeColor)) {
+                      setActiveColor('#C83228');
+                    }
+                  }}
+                  aria-pressed={tool === 'insert-caret'}
+                  className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[11.5px] font-medium transition-colors whitespace-nowrap ${
+                    tool === 'insert-caret'
+                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <TextCursorInput className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{t(locale, 'toolInsertCaret')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="editor-tool-strikeout"
+                  onClick={() => {
+                    setTool('strikeout');
+                    setActiveColor('#C83228');
+                  }}
+                  aria-pressed={tool === 'strikeout'}
+                  className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[11.5px] font-medium transition-colors whitespace-nowrap ${
+                    tool === 'strikeout'
+                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <Strikethrough className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{t(locale, 'toolStrikeout')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="editor-tool-underline"
+                  onClick={() => {
+                    setTool('underline');
+                    setActiveColor('#1D4ED8');
+                  }}
+                  aria-pressed={tool === 'underline'}
+                  className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[11.5px] font-medium transition-colors whitespace-nowrap ${
+                    tool === 'underline'
+                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
+                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <Underline className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{t(locale, 'toolUnderline')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  data-testid="editor-tool-shape"
+                  onClick={() => {
+                    setTool('shape');
+                    if (HIGHLIGHT_COLORS.includes(activeColor)) {
+                      setActiveColor('#C83228');
+                    }
+                  }}
                   aria-pressed={tool === 'shape'}
-                  className={`flex items-center gap-2.5 px-3 py-2.5 rounded-md border text-[13px] font-medium transition-colors whitespace-nowrap ${
+                  className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[11.5px] font-medium transition-colors whitespace-nowrap ${
                     tool === 'shape'
                       ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
-                  <Square className="w-4 h-4 shrink-0" aria-hidden="true" />
-                  <span>{t(locale, 'toolShape')}</span>
+                  <Square className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{t(locale, 'toolShape')}</span>
                 </button>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <div className="grid grid-cols-2 gap-1.5" data-testid="editor-page-grid">
+                  <button
+                    type="button"
+                    data-testid="editor-page-move"
+                    disabled={pageBusy || activeFile.pageCount <= 1}
+                    onClick={() => {
+                      if (tool === 'crop') setTool('select');
+                      setPageActionPanel((p) => (p === 'move' ? null : 'move'));
+                    }}
+                    aria-pressed={pageActionPanel === 'move'}
+                    className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[12.5px] font-medium transition-colors whitespace-nowrap disabled:opacity-45 ${
+                      pageActionPanel === 'move'
+                        ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <MoveVertical className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{t(locale, 'toolPageMove')}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="editor-page-delete"
+                    disabled={pageBusy || activeFile.pageCount <= 1}
+                    onClick={() => handlePageMutate({ kind: 'delete' })}
+                    className="flex items-center gap-1.5 px-2 py-2.5 rounded-md border border-slate-200 bg-white text-slate-700 hover:border-red-300 hover:bg-red-50 hover:text-[#C83228] disabled:opacity-45 text-[12.5px] font-medium transition-colors whitespace-nowrap"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{t(locale, 'toolPageDelete')}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="editor-page-rotate-left"
+                    disabled={pageBusy}
+                    onClick={() => handlePageMutate({ kind: 'rotate-left' })}
+                    className="flex items-center gap-1.5 px-2 py-2.5 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-45 text-[12.5px] font-medium transition-colors whitespace-nowrap"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{t(locale, 'toolPageRotateLeft')}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="editor-page-rotate-right"
+                    disabled={pageBusy}
+                    onClick={() => handlePageMutate({ kind: 'rotate-right' })}
+                    className="flex items-center gap-1.5 px-2 py-2.5 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-45 text-[12.5px] font-medium transition-colors whitespace-nowrap"
+                  >
+                    <RotateCw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{t(locale, 'toolPageRotateRight')}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="editor-page-append"
+                    disabled={pageBusy}
+                    onClick={() => {
+                      if (tool === 'crop') setTool('select');
+                      setPageActionPanel((p) => (p === 'append' ? null : 'append'));
+                    }}
+                    aria-pressed={pageActionPanel === 'append'}
+                    className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[12.5px] font-medium transition-colors whitespace-nowrap disabled:opacity-45 ${
+                      pageActionPanel === 'append'
+                        ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <FilePlus2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{t(locale, 'toolPageAppend')}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    data-testid="editor-page-crop"
+                    disabled={pageBusy}
+                    onClick={() => {
+                      setPageActionPanel(null);
+                      setTool(tool === 'crop' ? 'select' : 'crop');
+                    }}
+                    aria-pressed={tool === 'crop'}
+                    className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[12.5px] font-medium transition-colors whitespace-nowrap disabled:opacity-45 ${
+                      tool === 'crop'
+                        ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
+                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    }`}
+                  >
+                    <Crop className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{t(locale, 'toolPageCrop')}</span>
+                  </button>
+                </div>
+
+                {/* Contextual Move panel */}
+                {pageActionPanel === 'move' && (
+                  <div
+                    data-testid="page-move-panel"
+                    className="pt-2.5 border-t border-slate-200 space-y-2"
+                  >
+                    <label
+                      htmlFor="page-move-target-select"
+                      className="block text-[12px] font-medium text-slate-700"
+                    >
+                      {t(locale, 'pageMoveTarget', { current: pageNumber })}
+                    </label>
+                    <select
+                      id="page-move-target-select"
+                      value={moveTargetPage}
+                      onChange={(e) => setMoveTargetPage(Number(e.target.value))}
+                      className="w-full px-2.5 py-1.5 text-[13px] font-mono rounded border border-slate-300 bg-white text-slate-900 focus:border-[#C83228] focus:outline-none"
+                    >
+                      {Array.from({ length: activeFile.pageCount }, (_, i) => i + 1).map(
+                        (pos) => (
+                          <option key={pos} value={pos}>
+                            #{pos}
+                          </option>
+                        )
+                      )}
+                    </select>
+                    <button
+                      type="button"
+                      data-testid="page-move-apply-btn"
+                      disabled={pageBusy || moveTargetPage === pageNumber}
+                      onClick={() =>
+                        handlePageMutate({
+                          kind: 'move',
+                          targetPageNumber: moveTargetPage,
+                        })
+                      }
+                      className="w-full px-3 py-1.5 rounded-md bg-[#C83228] hover:bg-[#A8251C] disabled:opacity-45 text-white text-[12.5px] font-medium whitespace-nowrap"
+                    >
+                      {t(locale, 'pageMoveApply')}
+                    </button>
+                  </div>
+                )}
+
+                {/* Contextual Append panel */}
+                {pageActionPanel === 'append' && (
+                  <div
+                    data-testid="page-append-panel"
+                    className="pt-2.5 border-t border-slate-200 space-y-2.5"
+                  >
+                    <button
+                      type="button"
+                      data-testid="page-append-blank-btn"
+                      disabled={pageBusy}
+                      onClick={() => handlePageAppend()}
+                      className="w-full px-3 py-2 rounded-md bg-[#C83228] hover:bg-[#A8251C] disabled:opacity-45 text-white text-[12.5px] font-medium whitespace-nowrap"
+                    >
+                      {t(locale, 'pageAppendBlank')}
+                    </button>
+
+                    {files.filter((f) => f.id !== activeFile.id).length > 0 && (
+                      <div className="pt-2 border-t border-slate-200 space-y-2">
+                        <label
+                          htmlFor="page-append-source-select"
+                          className="block text-[12px] font-medium text-slate-700"
+                        >
+                          {t(locale, 'pageAppendFromLib')}
+                        </label>
+                        <select
+                          id="page-append-source-select"
+                          value={appendSourceFileId}
+                          onChange={(e) => setAppendSourceFileId(e.target.value)}
+                          className="w-full px-2.5 py-1.5 text-[12.5px] rounded border border-slate-300 bg-white text-slate-900 focus:border-[#C83228] focus:outline-none"
+                        >
+                          {files
+                            .filter((f) => f.id !== activeFile.id)
+                            .map((f) => (
+                              <option key={f.id} value={f.id}>
+                                {f.name} ({f.pageCount}p)
+                              </option>
+                            ))}
+                        </select>
+                        <button
+                          type="button"
+                          data-testid="page-append-lib-btn"
+                          disabled={pageBusy || !appendSourceFileId}
+                          onClick={() => handlePageAppend(appendSourceFileId)}
+                          className="w-full px-3 py-1.5 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-100 disabled:opacity-45 text-slate-800 text-[12.5px] font-medium whitespace-nowrap"
+                        >
+                          {t(locale, 'pageAppendApply')}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Contextual Crop panel */}
+                {tool === 'crop' && (
+                  <div
+                    data-testid="page-crop-panel"
+                    className="pt-2.5 border-t border-slate-200 space-y-2"
+                  >
+                    <p className="text-[12px] text-slate-600 leading-snug">
+                      {t(locale, 'pageCropHint')}
+                    </p>
+                    {pendingCropRect && (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          data-testid="page-crop-apply-btn"
+                          disabled={pageBusy}
+                          onClick={handleApplyCrop}
+                          className="flex-1 px-2.5 py-1.5 rounded-md bg-[#C83228] hover:bg-[#A8251C] disabled:opacity-45 text-white text-[12.5px] font-medium whitespace-nowrap"
+                        >
+                          {t(locale, 'pageCropApply')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPendingCropRect(null)}
+                          className="px-2.5 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[12.5px] font-medium whitespace-nowrap"
+                        >
+                          {t(locale, 'pageCropClear')}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
             )}
 
@@ -1296,7 +1785,10 @@ export function PdfEditorStudio({
             {(tool === 'text' ||
               tool === 'freehand' ||
               tool === 'shape' ||
-              tool === 'highlight') && (
+              tool === 'highlight' ||
+              tool === 'insert-caret' ||
+              tool === 'strikeout' ||
+              tool === 'underline') && (
               <div className="pt-2 border-t border-slate-200 space-y-2">
                 <p className="text-[12px] font-medium text-slate-500">
                   {t(locale, 'editorColor')}
@@ -1322,11 +1814,13 @@ export function PdfEditorStudio({
               </div>
             )}
 
-            <p className="text-[12px] text-slate-500 pt-2 border-t border-slate-200 leading-snug">
-              {tool === 'select'
-                ? t(locale, 'editorHintSelect')
-                : t(locale, 'editorHintClick')}
-            </p>
+            {tool !== 'crop' && (
+              <p className="text-[12px] text-slate-500 pt-2 border-t border-slate-200 leading-snug">
+                {tool === 'select'
+                  ? t(locale, 'editorHintSelect')
+                  : t(locale, 'editorHintClick')}
+              </p>
+            )}
           </div>
         </aside>
 
@@ -1649,6 +2143,139 @@ export function PdfEditorStudio({
                           isSelectMode ? 'pointer-events-auto cursor-move' : 'pointer-events-none'
                         } ${isSel ? 'ring-2 ring-offset-1 ring-[#C83228]' : ''}`}
                       />
+                    );
+                  }
+
+                  if (ann.type === 'strikeout') {
+                    return (
+                      <div
+                        key={ann.id}
+                        data-testid="editor-item-strikeout"
+                        onMouseDown={isSelectMode ? startDrag : undefined}
+                        style={boxStyle}
+                        className={`absolute flex items-center z-[9] ${
+                          isSelectMode ? 'pointer-events-auto cursor-move' : 'pointer-events-none'
+                        } ${isSel ? 'ring-1 ring-[#C83228] bg-red-50/20' : ''}`}
+                      >
+                        <span
+                          className="block w-full rounded-full"
+                          style={{
+                            height: `${Math.max(2, ann.strokeWidth ?? 2)}px`,
+                            backgroundColor: ann.color ?? '#C83228',
+                          }}
+                        />
+                      </div>
+                    );
+                  }
+
+                  if (ann.type === 'underline') {
+                    return (
+                      <div
+                        key={ann.id}
+                        data-testid="editor-item-underline"
+                        onMouseDown={isSelectMode ? startDrag : undefined}
+                        style={boxStyle}
+                        className={`absolute flex items-end z-[9] ${
+                          isSelectMode ? 'pointer-events-auto cursor-move' : 'pointer-events-none'
+                        } ${isSel ? 'ring-1 ring-[#C83228] bg-blue-50/20' : ''}`}
+                      >
+                        <span
+                          className="block w-full rounded-full"
+                          style={{
+                            height: `${Math.max(2, ann.strokeWidth ?? 2)}px`,
+                            backgroundColor: ann.color ?? '#1D4ED8',
+                          }}
+                        />
+                      </div>
+                    );
+                  }
+
+                  if (ann.type === 'insert-caret') {
+                    const caretPlaceholder =
+                      locale === 'pt-BR'
+                        ? 'Texto inserido...'
+                        : locale === 'ko-KO'
+                        ? '삽입할 텍스트...'
+                        : 'Insert text...';
+                    return (
+                      <div
+                        key={ann.id}
+                        data-testid="editor-item-insert-caret"
+                        style={{
+                          left: `${ann.x * 100}%`,
+                          top: `${ann.y * 100}%`,
+                          width: `${ann.width * 100}%`,
+                        }}
+                        className={`absolute flex items-center gap-1 rounded-[2px] px-1 py-0.5 bg-white/90 border ${
+                          isSel
+                            ? 'ring-2 ring-[#C83228] border-[#C83228] z-20'
+                            : 'border-dashed border-red-300 z-10'
+                        }`}
+                      >
+                        {isSel && (
+                          <div className="absolute -top-6 left-0 flex items-center gap-1 bg-[#C83228] text-white rounded-t px-1.5 py-0.5 text-[10.5px] font-medium select-none shadow-xs">
+                            <span
+                              onMouseDown={startDrag}
+                              title={t(locale, 'toolSelect')}
+                              className="inline-flex items-center gap-1 cursor-move pr-1"
+                            >
+                              <Move className="w-3 h-3" aria-hidden="true" />
+                              <span>{t(locale, 'toolInsertCaret')}</span>
+                            </span>
+                            <button
+                              type="button"
+                              onMouseDown={(e) => e.stopPropagation()}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                removeAnnotation(ann.id);
+                              }}
+                              aria-label={t(locale, 'editorDeleteItem')}
+                              className="p-0.5 hover:bg-black/20 rounded"
+                            >
+                              <X className="w-3 h-3" aria-hidden="true" />
+                            </button>
+                          </div>
+                        )}
+                        <span
+                          onMouseDown={startDrag}
+                          style={{ color: ann.color ?? '#C83228' }}
+                          className="font-mono font-bold text-[14px] leading-none cursor-move select-none shrink-0"
+                          aria-hidden="true"
+                        >
+                          ^
+                        </span>
+                        <input
+                          type="text"
+                          data-testid="editor-inline-insert-caret"
+                          aria-label={t(locale, 'toolInsertCaret')}
+                          autoFocus={editingId === ann.id}
+                          value={ann.text ?? ''}
+                          placeholder={caretPlaceholder}
+                          onMouseDown={(e) => {
+                            e.stopPropagation();
+                            setSelectedId(ann.id);
+                            setEditingId(ann.id);
+                          }}
+                          onFocus={() => {
+                            setSelectedId(ann.id);
+                            setEditingId(ann.id);
+                          }}
+                          onChange={(e) =>
+                            updateAnnotation(ann.id, { text: e.target.value })
+                          }
+                          onKeyDown={(e) => {
+                            if (e.key === 'Escape') {
+                              e.currentTarget.blur();
+                              setEditingId(null);
+                            }
+                          }}
+                          style={{
+                            color: ann.color ?? '#C83228',
+                            fontSize: `${Math.round((ann.fontSize ?? 12) * zoom)}px`,
+                          }}
+                          className="w-full bg-transparent font-semibold leading-snug focus:outline-none placeholder:text-slate-400 cursor-text"
+                        />
+                      </div>
                     );
                   }
 
@@ -1996,6 +2623,23 @@ export function PdfEditorStudio({
                   return null;
                 })}
 
+                {/* Interactive crop selection marquee */}
+                {tool === 'crop' && pendingCropRect && (
+                  <div className="absolute inset-0 overflow-hidden pointer-events-none z-25">
+                    <div
+                      data-testid="editor-crop-marquee"
+                      style={{
+                        left: `${pendingCropRect.x * 100}%`,
+                        top: `${pendingCropRect.y * 100}%`,
+                        width: `${pendingCropRect.width * 100}%`,
+                        height: `${pendingCropRect.height * 100}%`,
+                        boxShadow: '0 0 0 9999px rgba(15, 23, 42, 0.38)',
+                      }}
+                      className="absolute border-2 border-dashed border-[#C83228] bg-transparent"
+                    />
+                  </div>
+                )}
+
                 {/* Active drag-draw preview box */}
                 {draftRect && (
                   <div
@@ -2010,11 +2654,21 @@ export function PdfEditorStudio({
                         ? 'bg-white border border-dashed border-[#C83228]'
                         : tool === 'highlight'
                         ? 'bg-yellow-300/45 border border-amber-400'
+                        : tool === 'strikeout'
+                        ? 'bg-red-100/35 border border-dashed border-[#C83228] flex items-center'
+                        : tool === 'underline'
+                        ? 'bg-blue-100/25 border-b-2 border-[#1D4ED8]'
+                        : tool === 'crop'
+                        ? 'bg-red-50/15 border-2 border-dashed border-[#C83228]'
                         : tool === 'image'
                         ? 'bg-red-50/35 border-2 border-dashed border-[#C83228]'
                         : 'border-2 border-[#C83228]'
                     }`}
-                  />
+                  >
+                    {tool === 'strikeout' && (
+                      <span className="block w-full h-[2px] bg-[#C83228]" />
+                    )}
+                  </div>
                 )}
               </div>
             </div>
@@ -2045,7 +2699,8 @@ export function PdfEditorStudio({
             ) : (
               <>
                 {(selectedAnnotation.type === 'text' ||
-                  selectedAnnotation.type === 'note') && (
+                  selectedAnnotation.type === 'note' ||
+                  selectedAnnotation.type === 'insert-caret') && (
                   <div className="space-y-3">
                     <div>
                       <label
@@ -2067,46 +2722,49 @@ export function PdfEditorStudio({
                       />
                     </div>
 
-                    {selectedAnnotation.type === 'text' && (
+                    {(selectedAnnotation.type === 'text' ||
+                      selectedAnnotation.type === 'insert-caret') && (
                       <>
-                        <div className="grid grid-cols-2 gap-2.5">
-                          <div>
-                            <label
-                              htmlFor="inspector-fontsize"
-                              className="block text-[12px] font-medium text-slate-700 mb-1"
-                            >
-                              {t(locale, 'editorFontSize')}
-                            </label>
-                            <input
-                              id="inspector-fontsize"
-                              type="number"
-                              min={8}
-                              max={48}
-                              value={selectedAnnotation.fontSize ?? 14}
-                              onChange={(e) =>
-                                updateAnnotation(selectedAnnotation.id, {
-                                  fontSize: Math.max(8, Number(e.target.value) || 14),
-                                })
-                              }
-                              className="w-full px-2.5 py-1.5 text-[13px] font-mono tabular-nums rounded border border-slate-300"
-                            />
-                          </div>
-                          <div className="flex items-end">
-                            <label className="inline-flex items-center gap-2 text-[13px] text-slate-700 pb-2 cursor-pointer">
+                        {selectedAnnotation.type === 'text' && (
+                          <div className="grid grid-cols-2 gap-2.5">
+                            <div>
+                              <label
+                                htmlFor="inspector-fontsize"
+                                className="block text-[12px] font-medium text-slate-700 mb-1"
+                              >
+                                {t(locale, 'editorFontSize')}
+                              </label>
                               <input
-                                type="checkbox"
-                                checked={!!selectedAnnotation.bold}
+                                id="inspector-fontsize"
+                                type="number"
+                                min={8}
+                                max={48}
+                                value={selectedAnnotation.fontSize ?? 14}
                                 onChange={(e) =>
                                   updateAnnotation(selectedAnnotation.id, {
-                                    bold: e.target.checked,
+                                    fontSize: Math.max(8, Number(e.target.value) || 14),
                                   })
                                 }
-                                className="w-4 h-4 accent-[#C83228]"
+                                className="w-full px-2.5 py-1.5 text-[13px] font-mono tabular-nums rounded border border-slate-300"
                               />
-                              <span>{t(locale, 'editorBold')}</span>
-                            </label>
+                            </div>
+                            <div className="flex items-end">
+                              <label className="inline-flex items-center gap-2 text-[13px] text-slate-700 pb-2 cursor-pointer">
+                                <input
+                                  type="checkbox"
+                                  checked={!!selectedAnnotation.bold}
+                                  onChange={(e) =>
+                                    updateAnnotation(selectedAnnotation.id, {
+                                      bold: e.target.checked,
+                                    })
+                                  }
+                                  className="w-4 h-4 accent-[#C83228]"
+                                />
+                                <span>{t(locale, 'editorBold')}</span>
+                              </label>
+                            </div>
                           </div>
-                        </div>
+                        )}
 
                         <div>
                           <p className="text-[12px] font-medium text-slate-700 mb-1.5">
@@ -2269,31 +2927,58 @@ export function PdfEditorStudio({
                 )}
 
                 {(selectedAnnotation.type === 'freehand' ||
-                  selectedAnnotation.type === 'shape') && (
-                  <div>
-                    <label
-                      htmlFor="inspector-stroke"
-                      className="flex items-center justify-between text-[12px] font-medium text-slate-700 mb-1"
-                    >
-                      <span>{t(locale, 'editorStrokeWidth')}</span>
-                      <span className="font-mono tabular-nums text-slate-500">
-                        {selectedAnnotation.strokeWidth ?? strokeWidth}px
-                      </span>
-                    </label>
-                    <input
-                      id="inspector-stroke"
-                      type="range"
-                      min={1}
-                      max={6}
-                      step={0.5}
-                      value={selectedAnnotation.strokeWidth ?? strokeWidth}
-                      onChange={(e) => {
-                        const val = Number(e.target.value);
-                        setStrokeWidth(val);
-                        updateAnnotation(selectedAnnotation.id, { strokeWidth: val });
-                      }}
-                      className="w-full accent-[#C83228]"
-                    />
+                  selectedAnnotation.type === 'shape' ||
+                  selectedAnnotation.type === 'strikeout' ||
+                  selectedAnnotation.type === 'underline') && (
+                  <div className="space-y-3">
+                    <div>
+                      <label
+                        htmlFor="inspector-stroke"
+                        className="flex items-center justify-between text-[12px] font-medium text-slate-700 mb-1"
+                      >
+                        <span>{t(locale, 'editorStrokeWidth')}</span>
+                        <span className="font-mono tabular-nums text-slate-500">
+                          {selectedAnnotation.strokeWidth ?? strokeWidth}px
+                        </span>
+                      </label>
+                      <input
+                        id="inspector-stroke"
+                        type="range"
+                        min={1}
+                        max={6}
+                        step={0.5}
+                        value={selectedAnnotation.strokeWidth ?? strokeWidth}
+                        onChange={(e) => {
+                          const val = Number(e.target.value);
+                          setStrokeWidth(val);
+                          updateAnnotation(selectedAnnotation.id, { strokeWidth: val });
+                        }}
+                        className="w-full accent-[#C83228]"
+                      />
+                    </div>
+                    <div>
+                      <p className="text-[12px] font-medium text-slate-700 mb-1.5">
+                        {t(locale, 'editorColor')}
+                      </p>
+                      <div className="flex items-center gap-2">
+                        {SWATCH_COLORS.map((hex) => (
+                          <button
+                            key={hex}
+                            type="button"
+                            onClick={() =>
+                              updateAnnotation(selectedAnnotation.id, { color: hex })
+                            }
+                            aria-label={hex}
+                            style={{ backgroundColor: hex }}
+                            className={`w-6 h-6 rounded-full border ${
+                              selectedAnnotation.color === hex
+                                ? 'ring-2 ring-offset-1 ring-[#C83228] border-white'
+                                : 'border-slate-300'
+                            }`}
+                          />
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 )}
 

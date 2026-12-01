@@ -3,10 +3,13 @@ import assert from 'node:assert/strict';
 import { PDFDocument, PDFName } from 'pdf-lib';
 import { createBlankPdf } from './pdfEngine';
 import {
+  appendBlankOrDocumentToPdf,
   commitEditorAnnotations,
   computeContainedImageRect,
   computeNormalizedImagePlacement,
+  cropSinglePdfPageByRect,
   hexToPdfRgb,
+  mutateSinglePdfPage,
 } from './pdfEditorEngine';
 import type { PdfEditorAnnotation } from '../types/pdf';
 
@@ -91,6 +94,101 @@ test('commitEditorAnnotations embeds image over whiteout regardless of input arr
   const result = await commitEditorAnnotations(baseBytes, annotations);
   assert.equal(result.pageCount, 1);
   assert.ok(result.bytes.byteLength > baseBytes.byteLength);
+});
+
+test('commitEditorAnnotations embeds strikeout, underline, and insert-caret annotations cleanly', async () => {
+  const baseBytes = await createBlankPdf('Annotate Suite');
+  const annotations: PdfEditorAnnotation[] = [
+    {
+      id: 's1',
+      pageNumber: 1,
+      type: 'strikeout',
+      x: 0.1,
+      y: 0.2,
+      width: 0.35,
+      height: 0.02,
+      color: '#C83228',
+    },
+    {
+      id: 'u1',
+      pageNumber: 1,
+      type: 'underline',
+      x: 0.1,
+      y: 0.28,
+      width: 0.4,
+      height: 0.02,
+      color: '#1D4ED8',
+    },
+    {
+      id: 'c1',
+      pageNumber: 1,
+      type: 'insert-caret',
+      x: 0.25,
+      y: 0.36,
+      width: 0.28,
+      height: 0.04,
+      text: 'inserted clause',
+      color: '#1D4ED8',
+    },
+  ];
+
+  const result = await commitEditorAnnotations(baseBytes, annotations);
+  assert.equal(result.pageCount, 1);
+  assert.ok(result.bytes.byteLength > baseBytes.byteLength);
+});
+
+test('mutateSinglePdfPage, appendBlankOrDocumentToPdf, and cropSinglePdfPageByRect work accurately', async () => {
+  const baseBytes = await createBlankPdf('Page Ops');
+
+  // Deleting last page must fail
+  await assert.rejects(() =>
+    mutateSinglePdfPage(baseBytes, 1, { kind: 'delete' })
+  );
+
+  // Append a blank page -> 2 pages
+  const appendedBlank = await appendBlankOrDocumentToPdf(baseBytes, null);
+  assert.equal(appendedBlank.pageCount, 2);
+  assert.equal(appendedBlank.nextPageNumber, 2);
+
+  // Append another PDF -> 3 pages
+  const extraBytes = await createBlankPdf('Extra PDF');
+  const appendedDoc = await appendBlankOrDocumentToPdf(appendedBlank.bytes, extraBytes);
+  assert.equal(appendedDoc.pageCount, 3);
+
+  // Rotate page 1 right (+90) then left (-90 -> back to 0)
+  const rotRight = await mutateSinglePdfPage(appendedDoc.bytes, 1, { kind: 'rotate-right' });
+  const loadedRight = await PDFDocument.load(rotRight.bytes);
+  assert.equal(loadedRight.getPage(0).getRotation().angle, 90);
+
+  const rotLeft = await mutateSinglePdfPage(rotRight.bytes, 1, { kind: 'rotate-left' });
+  const loadedLeft = await PDFDocument.load(rotLeft.bytes);
+  assert.equal(loadedLeft.getPage(0).getRotation().angle, 0);
+
+  // Move page 1 to position 3
+  const moved = await mutateSinglePdfPage(rotLeft.bytes, 1, {
+    kind: 'move',
+    targetPageNumber: 3,
+  });
+  assert.equal(moved.pageCount, 3);
+  assert.equal(moved.nextPageNumber, 3);
+
+  // Delete page 2 -> 2 pages remaining
+  const deleted = await mutateSinglePdfPage(moved.bytes, 2, { kind: 'delete' });
+  assert.equal(deleted.pageCount, 2);
+
+  // Crop page 1 to half width and half height
+  const origDoc = await PDFDocument.load(deleted.bytes);
+  const origSize = origDoc.getPage(0).getSize();
+  const cropped = await cropSinglePdfPageByRect(deleted.bytes, 1, {
+    x: 0.25,
+    y: 0.25,
+    width: 0.5,
+    height: 0.5,
+  });
+  const croppedDoc = await PDFDocument.load(cropped.bytes);
+  const croppedSize = croppedDoc.getPage(0).getSize();
+  assert.ok(Math.abs(croppedSize.width - origSize.width * 0.5) < 2);
+  assert.ok(Math.abs(croppedSize.height - origSize.height * 0.5) < 2);
 });
 
 test('commitEditorAnnotations embeds text, whiteout, freehand, highlight, shape, note, URI link, and AcroForm fields', async () => {
