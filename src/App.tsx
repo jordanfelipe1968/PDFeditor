@@ -722,7 +722,11 @@ export default function App() {
       </div>
 
       {aboutOpen && (
-        <AboutModal locale={locale} onClose={() => setAboutOpen(false)} />
+        <AboutModal
+          locale={locale}
+          onChangeLocale={setLocale}
+          onClose={() => setAboutOpen(false)}
+        />
       )}
     </div>
   );

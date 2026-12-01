@@ -5,6 +5,7 @@ import {
   FileText,
   FolderKanban,
   GitCompare,
+  Globe,
   History,
   Keyboard,
   Layers,
@@ -12,10 +13,11 @@ import {
   X,
 } from 'lucide-react';
 import type { Locale } from '../types/pdf';
-import { t } from '../i18n/translations';
+import { SUPPORTED_LOCALES, t } from '../i18n/translations';
 
 interface AboutModalProps {
   locale: Locale;
+  onChangeLocale: (locale: Locale) => void;
   onClose: () => void;
 }
 
@@ -431,7 +433,11 @@ function renderSectionIcon(kind: GuideSection['icon']) {
   }
 }
 
-export function AboutModal({ locale, onClose }: AboutModalProps) {
+export function AboutModal({
+  locale,
+  onChangeLocale,
+  onClose,
+}: AboutModalProps) {
   const [activeTab, setActiveTab] = useState<'guide' | 'changelog'>('guide');
 
   useEffect(() => {
@@ -492,42 +498,72 @@ export function AboutModal({ locale, onClose }: AboutModalProps) {
           </button>
         </div>
 
-        {/* Tab Bar */}
-        <div
-          role="tablist"
-          className="px-6 border-b border-slate-200 bg-slate-50/70 flex items-center gap-6"
-        >
-          <button
-            type="button"
-            role="tab"
-            data-testid="about-tab-guide"
-            aria-selected={activeTab === 'guide'}
-            onClick={() => setActiveTab('guide')}
-            className={`inline-flex items-center gap-2 py-3 text-[13.5px] font-semibold border-b-2 whitespace-nowrap ${
-              activeTab === 'guide'
-                ? 'border-[#C83228] text-[#C83228]'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
-          >
-            <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{t(locale, 'aboutTabGuide')}</span>
-          </button>
+        {/* Tab Bar + Guide Language Switcher */}
+        <div className="px-6 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+          <div role="tablist" className="flex items-center gap-6">
+            <button
+              type="button"
+              role="tab"
+              data-testid="about-tab-guide"
+              aria-selected={activeTab === 'guide'}
+              onClick={() => setActiveTab('guide')}
+              className={`inline-flex items-center gap-2 py-3 text-[13.5px] font-semibold border-b-2 whitespace-nowrap ${
+                activeTab === 'guide'
+                  ? 'border-[#C83228] text-[#C83228]'
+                  : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{t(locale, 'aboutTabGuide')}</span>
+            </button>
 
-          <button
-            type="button"
-            role="tab"
-            data-testid="about-tab-changelog"
-            aria-selected={activeTab === 'changelog'}
-            onClick={() => setActiveTab('changelog')}
-            className={`inline-flex items-center gap-2 py-3 text-[13.5px] font-semibold border-b-2 whitespace-nowrap ${
-              activeTab === 'changelog'
-                ? 'border-[#C83228] text-[#C83228]'
-                : 'border-transparent text-slate-600 hover:text-slate-900'
-            }`}
+            <button
+              type="button"
+              role="tab"
+              data-testid="about-tab-changelog"
+              aria-selected={activeTab === 'changelog'}
+              onClick={() => setActiveTab('changelog')}
+              className={`inline-flex items-center gap-2 py-3 text-[13.5px] font-semibold border-b-2 whitespace-nowrap ${
+                activeTab === 'changelog'
+                  ? 'border-[#C83228] text-[#C83228]'
+                  : 'border-transparent text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <History className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{t(locale, 'aboutTabChangelog')}</span>
+            </button>
+          </div>
+
+          <div
+            role="group"
+            aria-label={t(locale, 'languageLabel')}
+            data-testid="about-locale-switcher"
+            className="inline-flex items-center gap-1 py-1.5"
           >
-            <History className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{t(locale, 'aboutTabChangelog')}</span>
-          </button>
+            <Globe className="w-3.5 h-3.5 text-slate-400 mr-1 shrink-0" aria-hidden="true" />
+            <div className="inline-flex items-center rounded-md border border-slate-200 bg-white p-0.5">
+              {SUPPORTED_LOCALES.map((opt) => {
+                const isActive = locale === opt.code;
+                return (
+                  <button
+                    key={opt.code}
+                    type="button"
+                    data-testid={`about-locale-${opt.code}`}
+                    aria-pressed={isActive}
+                    aria-label={`${opt.shortLabel} — ${opt.nativeName}`}
+                    onClick={() => onChangeLocale(opt.code)}
+                    className={`px-2 py-1 rounded text-[11.5px] font-mono font-semibold whitespace-nowrap ${
+                      isActive
+                        ? 'bg-[#C83228] text-white'
+                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                    }`}
+                  >
+                    {opt.shortLabel}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {/* Scrollable Content */}
