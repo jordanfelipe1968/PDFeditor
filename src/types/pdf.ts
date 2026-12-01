@@ -76,10 +76,14 @@ export interface PdfEditorAnnotation {
   shapeKind?: ShapeKind;
 }
 
+export type DocPageMarginPreset = 'normal' | 'narrow' | 'wide';
+
 export interface EditableRichDoc {
   title: string;
   author: string;
-  content: string; // clean multi-paragraph text with # headings and - bullets
+  content: string; // clean multi-paragraph text fallback (also synced from OCR/txt)
+  html?: string; // sanitized WYSIWYG HTML for Word/ONLYOFFICE-style editing
+  pageMargins?: DocPageMarginPreset;
   sourceName?: string;
 }
 

@@ -110,7 +110,7 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
   if (files.length < 2 || !docA || !docB) {
     return (
       <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
-        <p className="text-[15px] text-slate-600">{t(locale, 'compareNeedTwo')}</p>
+        <p className="text-[15px] text-slate-600 dark:text-slate-400">{t(locale, 'compareNeedTwo')}</p>
       </div>
     );
   }
@@ -121,17 +121,17 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
     <div className="max-w-[1320px] mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-slate-900">
+          <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
             {t(locale, 'compareTitle')}
           </h1>
-          <p className="text-[14px] text-slate-600 max-w-3xl">
+          <p className="text-[14px] text-slate-600 dark:text-slate-400 max-w-3xl">
             {t(locale, 'compareLead')}
           </p>
         </div>
 
         <div
           role="tablist"
-          className="inline-flex items-center p-1 rounded-md border border-slate-300 bg-slate-100 self-start lg:self-auto shrink-0"
+          className="inline-flex items-center p-1 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 self-start lg:self-auto shrink-0"
         >
           <button
             type="button"
@@ -140,8 +140,8 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
             onClick={() => setMode('visual')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-[13px] font-medium whitespace-nowrap transition-colors ${
               mode === 'visual'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -154,8 +154,8 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
             onClick={() => setMode('diff')}
             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-[13px] font-medium whitespace-nowrap transition-colors ${
               mode === 'diff'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             <FileDiff className="w-3.5 h-3.5" aria-hidden="true" />
@@ -165,12 +165,12 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
       </div>
 
       {/* Document A & Document B selector strip + compact diff metrics */}
-      <div className="bg-white border border-slate-200 rounded-lg divide-y divide-slate-200">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg divide-y divide-slate-200 dark:divide-slate-800">
         <div className="p-4 grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1">
             <label
               htmlFor="compare-doc-a"
-              className="block text-[12px] font-semibold text-slate-600"
+              className="block text-[12px] font-semibold text-slate-600 dark:text-slate-400"
             >
               {t(locale, 'compareDocA')}
             </label>
@@ -178,7 +178,7 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
               id="compare-doc-a"
               value={docA.id}
               onChange={(e) => setDocAId(e.target.value)}
-              className="w-full px-3 py-2 text-[13.5px] rounded-md border border-slate-300 bg-white text-slate-900 focus:border-[#C83228] focus:outline-none"
+              className="w-full px-3 py-2 text-[13.5px] rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:border-[#C83228] focus:outline-none"
             >
               {files.map((file) => (
                 <option key={file.id} value={file.id}>
@@ -191,7 +191,7 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
           <div className="space-y-1">
             <label
               htmlFor="compare-doc-b"
-              className="block text-[12px] font-semibold text-slate-600"
+              className="block text-[12px] font-semibold text-slate-600 dark:text-slate-400"
             >
               {t(locale, 'compareDocB')}
             </label>
@@ -199,7 +199,7 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
               id="compare-doc-b"
               value={docB.id}
               onChange={(e) => setDocBId(e.target.value)}
-              className="w-full px-3 py-2 text-[13.5px] rounded-md border border-slate-300 bg-white text-slate-900 focus:border-[#C83228] focus:outline-none"
+              className="w-full px-3 py-2 text-[13.5px] rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:border-[#C83228] focus:outline-none"
             >
               {files.map((file) => (
                 <option key={file.id} value={file.id}>
@@ -211,36 +211,36 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
         </div>
 
         {/* Diff summary strip */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-slate-50/60">
+        <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800 bg-slate-50/60 dark:bg-slate-800/50">
           <div className="px-4 py-3">
-            <p className="text-[11.5px] text-slate-500">{t(locale, 'statPages')}</p>
-            <p className="text-[18px] font-mono tabular-nums font-semibold text-slate-900">
+            <p className="text-[11.5px] text-slate-500 dark:text-slate-400">{t(locale, 'statPages')}</p>
+            <p className="text-[18px] font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100">
               {diffSummary?.totalPagesCompared ?? maxPages}
             </p>
           </div>
           <div className="px-4 py-3">
-            <p className="text-[11.5px] text-slate-500">{t(locale, 'compareChangedPages')}</p>
+            <p className="text-[11.5px] text-slate-500 dark:text-slate-400">{t(locale, 'compareChangedPages')}</p>
             <p
               data-testid="compare-changed-pages"
-              className="text-[18px] font-mono tabular-nums font-semibold text-slate-900"
+              className="text-[18px] font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100"
             >
               {analyzing ? '…' : diffSummary?.changedPages ?? 0}
             </p>
           </div>
           <div className="px-4 py-3">
-            <p className="text-[11.5px] text-slate-500">{t(locale, 'compareAddedLines')}</p>
+            <p className="text-[11.5px] text-slate-500 dark:text-slate-400">{t(locale, 'compareAddedLines')}</p>
             <p
               data-testid="compare-added-lines"
-              className="text-[18px] font-mono tabular-nums font-semibold text-emerald-700"
+              className="text-[18px] font-mono tabular-nums font-semibold text-emerald-700 dark:text-emerald-400"
             >
               +{analyzing ? '…' : diffSummary?.totalAdded ?? 0}
             </p>
           </div>
           <div className="px-4 py-3">
-            <p className="text-[11.5px] text-slate-500">{t(locale, 'compareRemovedLines')}</p>
+            <p className="text-[11.5px] text-slate-500 dark:text-slate-400">{t(locale, 'compareRemovedLines')}</p>
             <p
               data-testid="compare-removed-lines"
-              className="text-[18px] font-mono tabular-nums font-semibold text-[#C83228]"
+              className="text-[18px] font-mono tabular-nums font-semibold text-[#C83228] dark:text-red-400"
             >
               -{analyzing ? '…' : diffSummary?.totalRemoved ?? 0}
             </p>
@@ -249,18 +249,18 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
       </div>
 
       {/* Synchronized Page & Zoom Controls */}
-      <div className="bg-white border border-slate-200 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
             disabled={pageNumber <= 1}
             aria-label={t(locale, 'viewerPrevPage')}
-            className="p-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-35 text-slate-700"
+            className="p-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-35 text-slate-700 dark:text-slate-300"
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           </button>
-          <span className="text-[13px] font-mono tabular-nums text-slate-700 min-w-[116px] text-center">
+          <span className="text-[13px] font-mono tabular-nums text-slate-700 dark:text-slate-300 min-w-[116px] text-center">
             {t(locale, 'viewerPageOf', { current: pageNumber, total: maxPages })}
           </span>
           <button
@@ -268,7 +268,7 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
             onClick={() => setPageNumber((p) => Math.min(maxPages, p + 1))}
             disabled={pageNumber >= maxPages}
             aria-label={t(locale, 'viewerNextPage')}
-            className="p-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-35 text-slate-700"
+            className="p-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-35 text-slate-700 dark:text-slate-300"
           >
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -292,18 +292,18 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
               type="button"
               onClick={() => setZoom((z) => Math.max(0.5, Number((z - 0.1).toFixed(2))))}
               aria-label={t(locale, 'viewerZoomOut')}
-              className="p-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700"
+              className="p-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
             >
               <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
-            <span className="text-[12px] font-mono tabular-nums text-slate-700 w-11 text-center">
+            <span className="text-[12px] font-mono tabular-nums text-slate-700 dark:text-slate-300 w-11 text-center">
               {Math.round(zoom * 100)}%
             </span>
             <button
               type="button"
               onClick={() => setZoom((z) => Math.min(1.4, Number((z + 0.1).toFixed(2))))}
               aria-label={t(locale, 'viewerZoomIn')}
-              className="p-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700"
+              className="p-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
             >
               <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -314,16 +314,16 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
       {mode === 'visual' ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           {/* Pane A */}
-          <div className="bg-white border border-slate-200 rounded-lg overflow-hidden flex flex-col">
-            <div className="px-4 py-2.5 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between gap-2 text-[12.5px]">
-              <span className="font-semibold text-slate-900 truncate">{docA.name}</span>
-              <span className="font-mono tabular-nums text-slate-500 shrink-0">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden flex flex-col">
+            <div className="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 flex items-center justify-between gap-2 text-[12.5px]">
+              <span className="font-semibold text-slate-900 dark:text-slate-100 truncate">{docA.name}</span>
+              <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400 shrink-0">
                 {t(locale, 'pageLabel', { num: pageNumber })} / {docA.pageCount}
               </span>
             </div>
-            <div className="bg-[#EAECEF] p-4 min-h-[520px] overflow-auto flex justify-center items-start">
+            <div className="bg-[#EAECEF] dark:bg-slate-950 p-4 min-h-[520px] overflow-auto flex justify-center items-start">
               {pageNumber <= docA.pageCount ? (
-                <div className="bg-white border border-slate-300 shadow-xs">
+                <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 shadow-xs">
                   <canvas
                     ref={canvasARef}
                     data-testid="compare-canvas-a"
@@ -331,7 +331,7 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
                   />
                 </div>
               ) : (
-                <p className="text-[13px] text-slate-500 self-center">
+                <p className="text-[13px] text-slate-500 dark:text-slate-400 self-center">
                   —
                 </p>
               )}
@@ -339,16 +339,16 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
           </div>
 
           {/* Pane B */}
-          <div className="bg-white border border-slate-200 rounded-lg overflow-hidden flex flex-col">
-            <div className="px-4 py-2.5 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between gap-2 text-[12.5px]">
-              <span className="font-semibold text-slate-900 truncate">{docB.name}</span>
-              <span className="font-mono tabular-nums text-slate-500 shrink-0">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden flex flex-col">
+            <div className="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 flex items-center justify-between gap-2 text-[12.5px]">
+              <span className="font-semibold text-slate-900 dark:text-slate-100 truncate">{docB.name}</span>
+              <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400 shrink-0">
                 {t(locale, 'pageLabel', { num: pageNumber })} / {docB.pageCount}
               </span>
             </div>
-            <div className="bg-[#EAECEF] p-4 min-h-[520px] overflow-auto flex justify-center items-start">
+            <div className="bg-[#EAECEF] dark:bg-slate-950 p-4 min-h-[520px] overflow-auto flex justify-center items-start">
               {pageNumber <= docB.pageCount ? (
-                <div className="bg-white border border-slate-300 shadow-xs">
+                <div className="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 shadow-xs">
                   <canvas
                     ref={canvasBRef}
                     data-testid="compare-canvas-b"
@@ -356,7 +356,7 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
                   />
                 </div>
               ) : (
-                <p className="text-[13px] text-slate-500 self-center">
+                <p className="text-[13px] text-slate-500 dark:text-slate-400 self-center">
                   —
                 </p>
               )}
@@ -367,9 +367,9 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
         /* Structured Line-by-Line Diff View */
         <div
           data-testid="compare-diff-list"
-          className="bg-white border border-slate-200 rounded-lg overflow-hidden"
+          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden"
         >
-          <div className="px-4 py-3 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center gap-2">
+          <div className="px-4 py-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 flex flex-wrap items-center gap-2">
             {(diffSummary?.pages ?? []).map((p) => (
               <button
                 key={p.pageNumber}
@@ -377,10 +377,10 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
                 onClick={() => setPageNumber(p.pageNumber)}
                 className={`px-2.5 py-1 rounded border text-[12px] font-mono tabular-nums transition-colors ${
                   pageNumber === p.pageNumber
-                    ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228] font-semibold'
+                    ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400 font-semibold'
                     : p.hasChanges
-                    ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
-                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    ? 'border-amber-300 dark:border-amber-700/60 bg-amber-50 dark:bg-amber-950/45 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-950/65'
+                    : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800'
                 }`}
               >
                 P{p.pageNumber}
@@ -389,22 +389,22 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
             ))}
           </div>
 
-          <div className="divide-y divide-slate-100 font-mono text-[12.5px] leading-relaxed">
+          <div className="divide-y divide-slate-100 dark:divide-slate-800 font-mono text-[12.5px] leading-relaxed">
             {!activePageDiff || activePageDiff.entries.length === 0 ? (
-              <p className="p-6 text-center text-slate-500 font-sans text-[13.5px]">
+              <p className="p-6 text-center text-slate-500 dark:text-slate-400 font-sans text-[13.5px]">
                 {t(locale, 'compareIdentical')}
               </p>
             ) : !activePageDiff.hasChanges ? (
               <>
-                <p className="px-4 py-2.5 bg-emerald-50/70 text-emerald-800 font-sans text-[13px]">
+                <p className="px-4 py-2.5 bg-emerald-50/70 dark:bg-emerald-950/45 text-emerald-800 dark:text-emerald-300 font-sans text-[13px]">
                   {t(locale, 'compareIdentical')}
                 </p>
                 {activePageDiff.entries.map((entry, idx) => (
                   <div
                     key={idx}
-                    className="px-4 py-1.5 flex items-baseline gap-3 text-slate-700"
+                    className="px-4 py-1.5 flex items-baseline gap-3 text-slate-700 dark:text-slate-300"
                   >
-                    <span className="w-5 text-slate-400 select-none shrink-0"> </span>
+                    <span className="w-5 text-slate-400 dark:text-slate-500 select-none shrink-0"> </span>
                     <span className="whitespace-pre-wrap break-words">{entry.text}</span>
                   </div>
                 ))}
@@ -415,19 +415,19 @@ export function CompareStudio({ locale, files }: CompareStudioProps) {
                   key={idx}
                   className={`px-4 py-1.5 flex items-baseline gap-3 ${
                     entry.kind === 'added'
-                      ? 'bg-emerald-50 text-emerald-950'
+                      ? 'bg-emerald-50 dark:bg-emerald-950/45 text-emerald-950 dark:text-emerald-200'
                       : entry.kind === 'removed'
-                      ? 'bg-red-50 text-red-950'
-                      : 'text-slate-700'
+                      ? 'bg-red-50 dark:bg-red-950/40 text-red-950 dark:text-red-200'
+                      : 'text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   <span
                     className={`w-5 font-bold select-none shrink-0 ${
                       entry.kind === 'added'
-                        ? 'text-emerald-700'
+                        ? 'text-emerald-700 dark:text-emerald-400'
                         : entry.kind === 'removed'
-                        ? 'text-[#C83228]'
-                        : 'text-slate-300'
+                        ? 'text-[#C83228] dark:text-red-400'
+                        : 'text-slate-300 dark:text-slate-600'
                     }`}
                   >
                     {entry.kind === 'added' ? '+' : entry.kind === 'removed' ? '−' : ' '}

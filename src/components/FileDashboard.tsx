@@ -190,10 +190,10 @@ export function FileDashboard({
       {/* Page heading & quick action */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-slate-900">
+          <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
             {t(locale, 'dashboardTitle')}
           </h1>
-          <p className="text-[14.5px] text-slate-600 max-w-2xl">
+          <p className="text-[14.5px] text-slate-600 dark:text-slate-400 max-w-2xl">
             {t(locale, 'dashboardLead')}
           </p>
         </div>
@@ -205,8 +205,8 @@ export function FileDashboard({
             onClick={() => setUrlBarOpen((prev) => !prev)}
             className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-md border text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0 ${
               urlBarOpen
-                ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                : 'border-slate-300 bg-white hover:bg-slate-50 text-slate-800'
+                ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200'
             }`}
           >
             <Link2 className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -216,9 +216,9 @@ export function FileDashboard({
           <button
             type="button"
             onClick={onCreateBlankPdf}
-            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0"
           >
-            <FilePlus2 className="w-4 h-4 text-slate-600 shrink-0" aria-hidden="true" />
+            <FilePlus2 className="w-4 h-4 text-slate-600 dark:text-slate-400 shrink-0" aria-hidden="true" />
             <span>{t(locale, 'createBlankPdf')}</span>
           </button>
         </div>
@@ -241,11 +241,11 @@ export function FileDashboard({
             }
           }}
           data-testid="import-url-form"
-          className="rounded-lg border border-slate-200 bg-white p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
+          className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3.5 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
         >
           <div className="relative flex-1 min-w-0">
             <Link2
-              className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+              className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
@@ -255,7 +255,7 @@ export function FileDashboard({
               onChange={(e) => setUrlDraft(e.target.value)}
               placeholder={t(locale, 'importUrlPlaceholder')}
               aria-label={t(locale, 'importUrlPlaceholder')}
-              className="w-full pl-9 pr-3 py-2 text-[13.5px] rounded-md border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-[#C83228] focus:outline-none"
+              className="w-full pl-9 pr-3 py-2 text-[13.5px] rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#C83228] focus:outline-none"
             />
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -270,7 +270,7 @@ export function FileDashboard({
               type="button"
               onClick={() => setUrlBarOpen(false)}
               aria-label={t(locale, 'cancel')}
-              className="p-2 rounded-md border border-slate-300 text-slate-600 hover:bg-slate-50"
+              className="p-2 rounded-md border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800"
             >
               <X className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -281,40 +281,40 @@ export function FileDashboard({
       {/* 4-column flat summary metric strip (single hairline container, no card sandwiches) */}
       <section
         aria-label={t(locale, 'dashboardTitle')}
-        className="grid grid-cols-2 lg:grid-cols-4 bg-white border border-slate-200 rounded-lg divide-y sm:divide-y-0 sm:divide-x divide-slate-200"
+        className="grid grid-cols-2 lg:grid-cols-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg divide-y sm:divide-y-0 sm:divide-x divide-slate-200 dark:divide-slate-800"
       >
         <div className="p-4 sm:px-5">
-          <p className="text-[12.5px] text-slate-500">{t(locale, 'statDocuments')}</p>
+          <p className="text-[12.5px] text-slate-500 dark:text-slate-400">{t(locale, 'statDocuments')}</p>
           <p
             data-testid="stat-documents"
-            className="mt-1 text-[24px] font-display font-semibold text-slate-900 font-mono tabular-nums"
+            className="mt-1 text-[24px] font-display font-semibold text-slate-900 dark:text-slate-100 font-mono tabular-nums"
           >
             {stats.documentCount}
           </p>
         </div>
         <div className="p-4 sm:px-5">
-          <p className="text-[12.5px] text-slate-500">{t(locale, 'statPages')}</p>
+          <p className="text-[12.5px] text-slate-500 dark:text-slate-400">{t(locale, 'statPages')}</p>
           <p
             data-testid="stat-pages"
-            className="mt-1 text-[24px] font-display font-semibold text-slate-900 font-mono tabular-nums"
+            className="mt-1 text-[24px] font-display font-semibold text-slate-900 dark:text-slate-100 font-mono tabular-nums"
           >
             {stats.totalPages}
           </p>
         </div>
         <div className="p-4 sm:px-5">
-          <p className="text-[12.5px] text-slate-500">{t(locale, 'statStorage')}</p>
+          <p className="text-[12.5px] text-slate-500 dark:text-slate-400">{t(locale, 'statStorage')}</p>
           <p
             data-testid="stat-storage"
-            className="mt-1 text-[24px] font-display font-semibold text-slate-900 font-mono tabular-nums"
+            className="mt-1 text-[24px] font-display font-semibold text-slate-900 dark:text-slate-100 font-mono tabular-nums"
           >
             {formatBytes(stats.totalBytes, locale)}
           </p>
         </div>
         <div className="p-4 sm:px-5">
-          <p className="text-[12.5px] text-slate-500">{t(locale, 'statFolders')}</p>
+          <p className="text-[12.5px] text-slate-500 dark:text-slate-400">{t(locale, 'statFolders')}</p>
           <p
             data-testid="stat-folders"
-            className="mt-1 text-[24px] font-display font-semibold text-slate-900 font-mono tabular-nums"
+            className="mt-1 text-[24px] font-display font-semibold text-slate-900 dark:text-slate-100 font-mono tabular-nums"
           >
             {folders.length}
           </p>
@@ -328,25 +328,25 @@ export function FileDashboard({
         onDrop={handleDrop}
         className={`rounded-lg border border-dashed transition-colors px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
           isDragging
-            ? 'border-[#C83228] bg-[#FDF2F2]'
-            : 'border-slate-300 bg-white hover:border-slate-400'
+            ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35'
+            : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-400'
         }`}
       >
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-9 h-9 rounded-md bg-slate-100 text-slate-600 flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 flex items-center justify-center shrink-0">
             <Upload className="w-4 h-4" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <p className="text-[14px] font-medium text-slate-900">
+            <p className="text-[14px] font-medium text-slate-900 dark:text-slate-100">
               {t(locale, 'dropzoneTitle')}
             </p>
-            <p className="text-[12.5px] text-slate-500">{t(locale, 'dropzoneHint')}</p>
+            <p className="text-[12.5px] text-slate-500 dark:text-slate-400">{t(locale, 'dropzoneHint')}</p>
           </div>
         </div>
         <button
           type="button"
           onClick={onTriggerImport}
-          className="px-3.5 py-2 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
+          className="px-3.5 py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-[13px] font-medium transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto"
         >
           {t(locale, 'importPdf')}
         </button>
@@ -357,9 +357,9 @@ export function FileDashboard({
         <div
           role="alertdialog"
           aria-modal="false"
-          className="rounded-lg border border-red-200 bg-red-50/70 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          className="rounded-lg border border-red-200 dark:border-red-900/60 bg-red-50/70 dark:bg-red-950/40 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
-          <p className="text-[13.5px] font-medium text-red-900">
+          <p className="text-[13.5px] font-medium text-red-900 dark:text-red-200">
             {singleDeleteFile
               ? t(locale, 'confirmDeleteSingle', { name: singleDeleteFile.name })
               : t(locale, 'confirmDeleteMultiple', { count: confirmDeleteIds.length })}
@@ -368,7 +368,7 @@ export function FileDashboard({
             <button
               type="button"
               onClick={() => setConfirmDeleteIds(null)}
-              className="px-3 py-1.5 rounded-md border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 text-[13px] font-medium whitespace-nowrap"
+              className="px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-[13px] font-medium whitespace-nowrap"
             >
               {t(locale, 'cancel')}
             </button>
@@ -387,7 +387,7 @@ export function FileDashboard({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div className="relative flex-1 max-w-md">
           <Search
-            className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
+            className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
             aria-hidden="true"
           />
           <input
@@ -396,7 +396,7 @@ export function FileDashboard({
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t(locale, 'searchPlaceholder')}
             aria-label={t(locale, 'searchPlaceholder')}
-            className="w-full pl-9 pr-3 py-2 text-[14px] rounded-md border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-[#C83228] focus:outline-none"
+            className="w-full pl-9 pr-3 py-2 text-[14px] rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#C83228] focus:outline-none"
           />
         </div>
 
@@ -408,7 +408,7 @@ export function FileDashboard({
             id="sort-field-select"
             value={sortField}
             onChange={(e) => setSortField(e.target.value as SortField)}
-            className="pl-3 pr-7 py-2 text-[13.5px] rounded-md border border-slate-300 bg-white text-slate-800 focus:border-[#C83228] focus:outline-none"
+            className="pl-3 pr-7 py-2 text-[13.5px] rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 focus:border-[#C83228] focus:outline-none"
           >
             <option value="updatedAt">{t(locale, 'sortUpdated')}</option>
             <option value="name">{t(locale, 'sortName')}</option>
@@ -427,7 +427,7 @@ export function FileDashboard({
             title={
               sortDirection === 'asc' ? t(locale, 'sortAsc') : t(locale, 'sortDesc')
             }
-            className="p-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700"
+            className="p-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
           >
             {sortDirection === 'asc' ? (
               <ArrowUp className="w-4 h-4" aria-hidden="true" />
@@ -439,7 +439,7 @@ export function FileDashboard({
           <div
             role="group"
             aria-label="Layout"
-            className="inline-flex items-center p-0.5 rounded-md border border-slate-300 bg-slate-100"
+            className="inline-flex items-center p-0.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"
           >
             <button
               type="button"
@@ -447,8 +447,8 @@ export function FileDashboard({
               aria-pressed={layoutMode === 'table'}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-[13px] font-medium transition-colors whitespace-nowrap ${
                 layoutMode === 'table'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               <List className="w-3.5 h-3.5" aria-hidden="true" />
@@ -460,8 +460,8 @@ export function FileDashboard({
               aria-pressed={layoutMode === 'grid'}
               className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded text-[13px] font-medium transition-colors whitespace-nowrap ${
                 layoutMode === 'grid'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               <LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" />
@@ -475,7 +475,7 @@ export function FileDashboard({
       {validSelectedIds.length > 0 && (
         <div
           data-testid="bulk-action-bar"
-          className="rounded-lg border border-slate-300 bg-slate-900 text-white px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+          className="rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 px-4 py-3 flex flex-wrap items-center justify-between gap-3"
         >
           <div className="flex items-center gap-3">
             <span className="text-[13.5px] font-medium tabular-nums">
@@ -484,7 +484,7 @@ export function FileDashboard({
             <button
               type="button"
               onClick={() => setSelectedIds([])}
-              className="text-[12.5px] text-slate-300 hover:text-white underline underline-offset-2 whitespace-nowrap"
+              className="text-[12.5px] text-slate-300 dark:text-slate-600 hover:text-white underline underline-offset-2 whitespace-nowrap"
             >
               {t(locale, 'clearSelection')}
             </button>
@@ -501,7 +501,7 @@ export function FileDashboard({
             </button>
 
             <div className="inline-flex items-center gap-1.5">
-              <FolderInput className="w-3.5 h-3.5 text-slate-300 shrink-0" aria-hidden="true" />
+              <FolderInput className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 shrink-0" aria-hidden="true" />
               <select
                 aria-label={t(locale, 'moveToFolder')}
                 value={moveTargetFolder}
@@ -540,14 +540,14 @@ export function FileDashboard({
 
       {/* Empty States */}
       {visibleFiles.length === 0 ? (
-        <div className="rounded-lg border border-slate-200 bg-white px-6 py-14 text-center space-y-3">
-          <div className="w-11 h-11 rounded-lg bg-slate-100 text-slate-500 mx-auto flex items-center justify-center">
+        <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-6 py-14 text-center space-y-3">
+          <div className="w-11 h-11 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 mx-auto flex items-center justify-center">
             <FileText className="w-5 h-5" aria-hidden="true" />
           </div>
-          <h2 className="text-[17px] font-semibold text-slate-900">
+          <h2 className="text-[17px] font-semibold text-slate-900 dark:text-slate-100">
             {search.trim() ? t(locale, 'emptySearchTitle') : t(locale, 'emptyFolderTitle')}
           </h2>
-          <p className="text-[14px] text-slate-500 max-w-md mx-auto">
+          <p className="text-[14px] text-slate-500 dark:text-slate-400 max-w-md mx-auto">
             {search.trim() ? t(locale, 'emptySearchDesc') : t(locale, 'emptyFolderDesc')}
           </p>
           <div className="pt-2">
@@ -558,7 +558,7 @@ export function FileDashboard({
                   setSearch('');
                   onSelectFolder('all');
                 }}
-                className="px-4 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-[13.5px] font-medium"
+                className="px-4 py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-[13.5px] font-medium"
               >
                 {t(locale, 'resetFilters')}
               </button>
@@ -575,18 +575,18 @@ export function FileDashboard({
         </div>
       ) : layoutMode === 'table' ? (
         /* High-density Data Table */
-        <div className="bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50/80 text-[12px] font-medium text-slate-500">
+                <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 text-[12px] font-medium text-slate-500 dark:text-slate-400">
                   <th className="py-3 pl-4 pr-2 w-10">
                     <input
                       type="checkbox"
                       checked={allVisibleSelected}
                       onChange={toggleSelectAll}
                       aria-label={t(locale, 'colSelectAll')}
-                      className="w-4 h-4 rounded border-slate-300 accent-[#C83228] cursor-pointer"
+                      className="w-4 h-4 rounded border-slate-300 dark:border-slate-700 accent-[#C83228] cursor-pointer"
                     />
                   </th>
                   <th className="py-3 px-3">{t(locale, 'colName')}</th>
@@ -601,7 +601,7 @@ export function FileDashboard({
                   <th className="py-3 pl-3 pr-4 text-right">{t(locale, 'colActions')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200/80 text-[13.5px]">
+              <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800 text-[13.5px]">
                 {visibleFiles.map((file) => {
                   const isSelected = validSelectedIds.includes(file.id);
                   const isRenaming = renamingId === file.id;
@@ -611,7 +611,7 @@ export function FileDashboard({
                       key={file.id}
                       data-testid="file-row"
                       className={`transition-colors ${
-                        isSelected ? 'bg-[#FDF2F2]/70' : 'hover:bg-slate-50/80'
+                        isSelected ? 'bg-[#FDF2F2]/70' : 'hover:bg-slate-50/80 dark:hover:bg-slate-800/80'
                       }`}
                     >
                       <td className="py-3 pl-4 pr-2 align-middle">
@@ -620,7 +620,7 @@ export function FileDashboard({
                           checked={isSelected}
                           onChange={() => toggleSelectOne(file.id)}
                           aria-label={`Select ${file.name}`}
-                          className="w-4 h-4 rounded border-slate-300 accent-[#C83228] cursor-pointer"
+                          className="w-4 h-4 rounded border-slate-300 dark:border-slate-700 accent-[#C83228] cursor-pointer"
                         />
                       </td>
 
@@ -634,7 +634,7 @@ export function FileDashboard({
                                 ? `${t(locale, 'actionUnstar')} ${file.name}`
                                 : `${t(locale, 'actionStar')} ${file.name}`
                             }
-                            className="p-1 -ml-1 rounded text-slate-400 hover:text-amber-600 shrink-0"
+                            className="p-1 -ml-1 rounded text-slate-400 dark:text-slate-500 hover:text-amber-600 shrink-0"
                           >
                             <Star
                               className={`w-4 h-4 ${
@@ -656,7 +656,7 @@ export function FileDashboard({
                                 }}
                                 aria-label={t(locale, 'actionRename')}
                                 autoFocus
-                                className="flex-1 min-w-0 px-2 py-1 text-[13.5px] rounded border border-[#C83228] bg-white text-slate-900 focus:outline-none"
+                                className="flex-1 min-w-0 px-2 py-1 text-[13.5px] rounded border border-[#C83228] bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:outline-none"
                               />
                               <button
                                 type="button"
@@ -670,7 +670,7 @@ export function FileDashboard({
                                 type="button"
                                 onClick={() => setRenamingId(null)}
                                 aria-label={t(locale, 'cancel')}
-                                className="p-1.5 rounded border border-slate-300 text-slate-600 hover:bg-slate-100"
+                                className="p-1.5 rounded border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
                               >
                                 <X className="w-3.5 h-3.5" aria-hidden="true" />
                               </button>
@@ -680,12 +680,12 @@ export function FileDashboard({
                               <button
                                 type="button"
                                 onClick={() => onOpenViewer(file.id)}
-                                className="font-medium text-slate-900 hover:text-[#C83228] text-left truncate block max-w-[300px] sm:max-w-[360px]"
+                                className="font-medium text-slate-900 dark:text-slate-100 hover:text-[#C83228] dark:hover:text-red-400 text-left truncate block max-w-[300px] sm:max-w-[360px]"
                               >
                                 {file.name}
                               </button>
                               {file.metadata.author && (
-                                <p className="text-[12px] text-slate-500 truncate max-w-[300px]">
+                                <p className="text-[12px] text-slate-500 dark:text-slate-400 truncate max-w-[300px]">
                                   {file.metadata.author}
                                 </p>
                               )}
@@ -694,19 +694,19 @@ export function FileDashboard({
                         </div>
                       </td>
 
-                      <td className="py-3 px-3 align-middle text-slate-600 hidden md:table-cell whitespace-nowrap">
+                      <td className="py-3 px-3 align-middle text-slate-600 dark:text-slate-400 hidden md:table-cell whitespace-nowrap">
                         {getFolderLabelById(file.folderId)}
                       </td>
 
-                      <td className="py-3 px-3 align-middle text-right font-mono tabular-nums text-slate-700 whitespace-nowrap">
+                      <td className="py-3 px-3 align-middle text-right font-mono tabular-nums text-slate-700 dark:text-slate-300 whitespace-nowrap">
                         {file.pageCount}
                       </td>
 
-                      <td className="py-3 px-3 align-middle text-right font-mono tabular-nums text-slate-600 hidden sm:table-cell whitespace-nowrap">
+                      <td className="py-3 px-3 align-middle text-right font-mono tabular-nums text-slate-600 dark:text-slate-400 hidden sm:table-cell whitespace-nowrap">
                         {formatBytes(file.size, locale)}
                       </td>
 
-                      <td className="py-3 px-3 align-middle text-right font-mono tabular-nums text-slate-500 hidden lg:table-cell whitespace-nowrap">
+                      <td className="py-3 px-3 align-middle text-right font-mono tabular-nums text-slate-500 dark:text-slate-400 hidden lg:table-cell whitespace-nowrap">
                         {formatDate(file.updatedAt, locale)}
                       </td>
 
@@ -717,7 +717,7 @@ export function FileDashboard({
                             onClick={() => onOpenViewer(file.id)}
                             aria-label={`${t(locale, 'actionPreview')} ${file.name}`}
                             title={t(locale, 'actionPreview')}
-                            className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                            className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
                           >
                             <BookOpen className="w-4 h-4" aria-hidden="true" />
                           </button>
@@ -726,7 +726,7 @@ export function FileDashboard({
                             onClick={() => onOpenEditor(file.id)}
                             aria-label={`${t(locale, 'actionEditPdf')} ${file.name}`}
                             title={t(locale, 'actionEditPdf')}
-                            className="p-1.5 rounded text-slate-500 hover:text-[#C83228] hover:bg-red-50"
+                            className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-[#C83228] dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50"
                           >
                             <PenTool className="w-4 h-4" aria-hidden="true" />
                           </button>
@@ -735,7 +735,7 @@ export function FileDashboard({
                             onClick={() => onOpenOrganizer(file.id)}
                             aria-label={`${t(locale, 'actionOrganize')} ${file.name}`}
                             title={t(locale, 'actionOrganize')}
-                            className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                            className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
                           >
                             <Scissors className="w-4 h-4" aria-hidden="true" />
                           </button>
@@ -744,7 +744,7 @@ export function FileDashboard({
                             onClick={() => startRename(file)}
                             aria-label={`${t(locale, 'actionRename')} ${file.name}`}
                             title={t(locale, 'actionRename')}
-                            className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                            className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
                           >
                             <Pencil className="w-4 h-4" aria-hidden="true" />
                           </button>
@@ -753,7 +753,7 @@ export function FileDashboard({
                             onClick={() => onDuplicateFile(file.id)}
                             aria-label={`${t(locale, 'actionDuplicate')} ${file.name}`}
                             title={t(locale, 'actionDuplicate')}
-                            className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                            className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
                           >
                             <Copy className="w-4 h-4" aria-hidden="true" />
                           </button>
@@ -762,7 +762,7 @@ export function FileDashboard({
                             onClick={() => onDownloadFiles([file.id])}
                             aria-label={`${t(locale, 'actionDownload')} ${file.name}`}
                             title={t(locale, 'actionDownload')}
-                            className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                            className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
                           >
                             <Download className="w-4 h-4" aria-hidden="true" />
                           </button>
@@ -771,7 +771,7 @@ export function FileDashboard({
                             onClick={() => setConfirmDeleteIds([file.id])}
                             aria-label={`${t(locale, 'actionDelete')} ${file.name}`}
                             title={t(locale, 'actionDelete')}
-                            className="p-1.5 rounded text-slate-500 hover:text-[#C83228] hover:bg-red-50"
+                            className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-[#C83228] dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50"
                           >
                             <Trash2 className="w-4 h-4" aria-hidden="true" />
                           </button>
@@ -793,18 +793,18 @@ export function FileDashboard({
               <article
                 key={file.id}
                 data-testid="file-card"
-                className={`bg-white border rounded-lg overflow-hidden flex flex-col transition-colors ${
-                  isSelected ? 'border-[#C83228]' : 'border-slate-200 hover:border-slate-300'
+                className={`bg-white dark:bg-slate-900 border rounded-lg overflow-hidden flex flex-col transition-colors ${
+                  isSelected ? 'border-[#C83228]' : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
                 }`}
               >
-                <div className="relative bg-slate-100/80 border-b border-slate-200 p-4 flex items-center justify-center">
+                <div className="relative bg-slate-100/80 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-800 p-4 flex items-center justify-center">
                   <div className="absolute top-3 left-3 z-10">
                     <input
                       type="checkbox"
                       checked={isSelected}
                       onChange={() => toggleSelectOne(file.id)}
                       aria-label={`Select ${file.name}`}
-                      className="w-4 h-4 rounded border-slate-300 accent-[#C83228] cursor-pointer"
+                      className="w-4 h-4 rounded border-slate-300 dark:border-slate-700 accent-[#C83228] cursor-pointer"
                     />
                   </div>
                   <button
@@ -815,7 +815,7 @@ export function FileDashboard({
                         ? `${t(locale, 'actionUnstar')} ${file.name}`
                         : `${t(locale, 'actionStar')} ${file.name}`
                     }
-                    className="absolute top-2.5 right-2.5 z-10 p-1.5 rounded bg-white/90 border border-slate-200 text-slate-400 hover:text-amber-600"
+                    className="absolute top-2.5 right-2.5 z-10 p-1.5 rounded bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500 hover:text-amber-600"
                   >
                     <Star
                       className={`w-3.5 h-3.5 ${
@@ -829,7 +829,7 @@ export function FileDashboard({
                     type="button"
                     onClick={() => onOpenViewer(file.id)}
                     aria-label={`${t(locale, 'actionPreview')} ${file.name}`}
-                    className="w-[136px] h-[192px] border border-slate-200 shadow-xs bg-white overflow-hidden"
+                    className="w-[136px] h-[192px] border border-slate-200 dark:border-slate-800 shadow-xs bg-white dark:bg-slate-900 overflow-hidden"
                   >
                     <PdfThumbnail
                       fileId={file.id}
@@ -848,11 +848,11 @@ export function FileDashboard({
                     <button
                       type="button"
                       onClick={() => onOpenViewer(file.id)}
-                      className="font-medium text-[14px] text-slate-900 hover:text-[#C83228] text-left truncate block w-full"
+                      className="font-medium text-[14px] text-slate-900 dark:text-slate-100 hover:text-[#C83228] dark:hover:text-red-400 text-left truncate block w-full"
                     >
                       {file.name}
                     </button>
-                    <p className="text-[12px] text-slate-500 font-mono tabular-nums truncate">
+                    <p className="text-[12px] text-slate-500 dark:text-slate-400 font-mono tabular-nums truncate">
                       <span>{getFolderLabelById(file.folderId)}</span>
                       <span className="mx-1.5" aria-hidden="true">
                         ·
@@ -870,14 +870,14 @@ export function FileDashboard({
                       <button
                         type="button"
                         onClick={() => onOpenEditor(file.id)}
-                        className="text-[12.5px] font-medium text-[#C83228] hover:text-[#A8251C] whitespace-nowrap"
+                        className="text-[12.5px] font-medium text-[#C83228] dark:text-red-400 hover:text-[#A8251C] whitespace-nowrap"
                       >
                         {t(locale, 'actionEditPdf')}
                       </button>
                       <button
                         type="button"
                         onClick={() => onOpenOrganizer(file.id)}
-                        className="text-[12.5px] font-medium text-slate-700 hover:text-slate-900 whitespace-nowrap"
+                        className="text-[12.5px] font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 whitespace-nowrap"
                       >
                         {t(locale, 'actionOrganize')}
                       </button>
@@ -887,7 +887,7 @@ export function FileDashboard({
                         type="button"
                         onClick={() => onDownloadFiles([file.id])}
                         aria-label={`${t(locale, 'actionDownload')} ${file.name}`}
-                        className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                        className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
                       >
                         <Download className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>
@@ -895,7 +895,7 @@ export function FileDashboard({
                         type="button"
                         onClick={() => setConfirmDeleteIds([file.id])}
                         aria-label={`${t(locale, 'actionDelete')} ${file.name}`}
-                        className="p-1.5 rounded text-slate-500 hover:text-[#C83228] hover:bg-red-50"
+                        className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-[#C83228] dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50"
                       >
                         <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                       </button>

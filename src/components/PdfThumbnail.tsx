@@ -51,7 +51,7 @@ export function PdfThumbnail({
   if (failed) {
     return (
       <div
-        className={`flex flex-col items-center justify-center bg-slate-50 text-slate-400 ${className}`}
+        className={`flex flex-col items-center justify-center bg-slate-50 dark:bg-slate-800 text-slate-400 dark:text-slate-500 ${className}`}
       >
         <FileText className="w-6 h-6 mb-1" aria-hidden="true" />
         <span className="text-[11px] font-mono tabular-nums">P.{pageNumber}</span>
@@ -62,7 +62,7 @@ export function PdfThumbnail({
   if (!dataUrl) {
     return (
       <div
-        className={`animate-pulse bg-slate-100 ${className}`}
+        className={`animate-pulse bg-slate-100 dark:bg-slate-800 ${className}`}
         aria-hidden="true"
       />
     );

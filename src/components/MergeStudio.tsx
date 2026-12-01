@@ -184,44 +184,44 @@ export function MergeStudio({
   return (
     <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
       <div className="space-y-1">
-        <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-slate-900">
+        <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
           {t(locale, 'mergeTitle')}
         </h1>
-        <p className="text-[14.5px] text-slate-600 max-w-2xl">
+        <p className="text-[14.5px] text-slate-600 dark:text-slate-400 max-w-2xl">
           {t(locale, 'mergeLead')}
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left column: Library selector */}
-        <section className="lg:col-span-5 bg-white border border-slate-200 rounded-lg overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200">
-            <h2 className="text-[15px] font-semibold text-slate-900">
+        <section className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800">
+            <h2 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">
               {t(locale, 'mergeLibraryHeading')}
             </h2>
-            <p className="text-[12.5px] text-slate-500 mt-0.5">
+            <p className="text-[12.5px] text-slate-500 dark:text-slate-400 mt-0.5">
               {t(locale, 'mergeLibraryHint')}
             </p>
           </div>
 
           {files.length === 0 ? (
-            <div className="px-5 py-10 text-center text-[13.5px] text-slate-500">
+            <div className="px-5 py-10 text-center text-[13.5px] text-slate-500 dark:text-slate-400">
               {t(locale, 'noDocumentsAvailable')}
             </div>
           ) : (
-            <ul className="divide-y divide-slate-200/80 max-h-[540px] overflow-y-auto">
+            <ul className="divide-y divide-slate-200/80 dark:divide-slate-800 max-h-[540px] overflow-y-auto">
               {files.map((file) => {
                 const countInQueue = queuedCounts[file.id] ?? 0;
                 return (
                   <li
                     key={file.id}
-                    className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/80 transition-colors"
+                    className="px-5 py-3 flex items-center justify-between gap-3 hover:bg-slate-50/80 dark:hover:bg-slate-800/80 transition-colors"
                   >
                     <div className="min-w-0">
-                      <p className="text-[13.5px] font-medium text-slate-900 truncate">
+                      <p className="text-[13.5px] font-medium text-slate-900 dark:text-slate-100 truncate">
                         {file.name}
                       </p>
-                      <p className="text-[12px] text-slate-500 font-mono tabular-nums mt-0.5">
+                      <p className="text-[12px] text-slate-500 dark:text-slate-400 font-mono tabular-nums mt-0.5">
                         {t(locale, 'pagesUnit', { count: file.pageCount })}
                         <span className="mx-1.5" aria-hidden="true">
                           ·
@@ -236,8 +236,8 @@ export function MergeStudio({
                       aria-label={`${t(locale, 'mergeAddFile')} ${file.name}`}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-[12.5px] font-medium border transition-colors whitespace-nowrap shrink-0 ${
                         countInQueue > 0
-                          ? 'border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200/70'
-                          : 'border-slate-300 bg-white text-slate-800 hover:border-[#C83228] hover:text-[#C83228]'
+                          ? 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200/70 dark:hover:bg-slate-700'
+                          : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:border-[#C83228] hover:text-[#C83228] dark:hover:text-red-400'
                       }`}
                     >
                       <Plus className="w-3.5 h-3.5" aria-hidden="true" />
@@ -255,9 +255,9 @@ export function MergeStudio({
         </section>
 
         {/* Right column: Ordered Merge Queue + Output Config */}
-        <section className="lg:col-span-7 bg-white border border-slate-200 rounded-lg overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
-            <h2 className="text-[15px] font-semibold text-slate-900 tabular-nums">
+        <section className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+          <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+            <h2 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100 tabular-nums">
               {t(locale, 'mergeQueueHeading', { count: validQueue.length })}
             </h2>
             {validQueue.length > 0 && (
@@ -267,7 +267,7 @@ export function MergeStudio({
                   setValidationError(null);
                   onChangeQueue([]);
                 }}
-                className="text-[12.5px] font-medium text-slate-500 hover:text-[#C83228] whitespace-nowrap"
+                className="text-[12.5px] font-medium text-slate-500 dark:text-slate-400 hover:text-[#C83228] dark:hover:text-red-400 whitespace-nowrap"
               >
                 {t(locale, 'mergeClearQueue')}
               </button>
@@ -275,21 +275,21 @@ export function MergeStudio({
           </div>
 
           {validQueue.length === 0 ? (
-            <div className="px-6 py-12 text-center space-y-2 border-b border-slate-200">
-              <div className="w-10 h-10 rounded-lg bg-slate-100 text-slate-500 mx-auto flex items-center justify-center">
+            <div className="px-6 py-12 text-center space-y-2 border-b border-slate-200 dark:border-slate-800">
+              <div className="w-10 h-10 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 mx-auto flex items-center justify-center">
                 <FileStack className="w-5 h-5" aria-hidden="true" />
               </div>
-              <p className="text-[14.5px] font-medium text-slate-900">
+              <p className="text-[14.5px] font-medium text-slate-900 dark:text-slate-100">
                 {t(locale, 'mergeQueueEmptyTitle')}
               </p>
-              <p className="text-[13px] text-slate-500 max-w-sm mx-auto">
+              <p className="text-[13px] text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
                 {t(locale, 'mergeQueueEmptyDesc')}
               </p>
             </div>
           ) : (
             <ol
               data-testid="merge-queue-list"
-              className="divide-y divide-slate-200/80 border-b border-slate-200"
+              className="divide-y divide-slate-200/80 dark:divide-slate-800 border-b border-slate-200 dark:border-slate-800"
             >
               {validQueue.map((item, idx) => {
                 const file = fileMap.get(item.fileId);
@@ -301,14 +301,14 @@ export function MergeStudio({
                   <li key={item.entryId} className="px-5 py-3.5 space-y-2.5">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-6 h-6 rounded bg-slate-100 text-slate-700 font-mono text-[12px] font-medium flex items-center justify-center shrink-0 tabular-nums">
+                        <span className="w-6 h-6 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-[12px] font-medium flex items-center justify-center shrink-0 tabular-nums">
                           {idx + 1}
                         </span>
                         <div className="min-w-0">
-                          <p className="text-[14px] font-medium text-slate-900 truncate">
+                          <p className="text-[14px] font-medium text-slate-900 dark:text-slate-100 truncate">
                             {file.name}
                           </p>
-                          <p className="text-[12px] text-slate-500 font-mono tabular-nums">
+                          <p className="text-[12px] text-slate-500 dark:text-slate-400 font-mono tabular-nums">
                             {t(locale, 'pagesUnit', { count: file.pageCount })}
                             <span className="mx-1.5" aria-hidden="true">
                               ·
@@ -324,7 +324,7 @@ export function MergeStudio({
                           onClick={() => moveItem(idx, -1)}
                           disabled={idx === 0}
                           aria-label={`${t(locale, 'mergeMoveUp')} ${file.name}`}
-                          className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30"
+                          className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30"
                         >
                           <ArrowUp className="w-4 h-4" aria-hidden="true" />
                         </button>
@@ -333,7 +333,7 @@ export function MergeStudio({
                           onClick={() => moveItem(idx, 1)}
                           disabled={idx === validQueue.length - 1}
                           aria-label={`${t(locale, 'mergeMoveDown')} ${file.name}`}
-                          className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30"
+                          className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30"
                         >
                           <ArrowDown className="w-4 h-4" aria-hidden="true" />
                         </button>
@@ -341,7 +341,7 @@ export function MergeStudio({
                           type="button"
                           onClick={() => removeItem(item.entryId)}
                           aria-label={`${t(locale, 'mergeRemoveItem')} ${file.name}`}
-                          className="p-1.5 rounded text-slate-500 hover:text-[#C83228] hover:bg-red-50"
+                          className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-[#C83228] dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50"
                         >
                           <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
@@ -351,7 +351,7 @@ export function MergeStudio({
                     <div className="pl-9 flex flex-col sm:flex-row sm:items-center gap-2">
                       <label
                         htmlFor={`range-${item.entryId}`}
-                        className="text-[12px] text-slate-500 whitespace-nowrap"
+                        className="text-[12px] text-slate-500 dark:text-slate-400 whitespace-nowrap"
                       >
                         {t(locale, 'mergePageRangeLabel')}
                       </label>
@@ -361,10 +361,10 @@ export function MergeStudio({
                         value={item.pageRange}
                         onChange={(e) => updateRange(item.entryId, e.target.value)}
                         placeholder={t(locale, 'mergePageRangePlaceholder')}
-                        className={`flex-1 px-2.5 py-1.5 text-[12.5px] font-mono rounded border bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none ${
+                        className={`flex-1 px-2.5 py-1.5 text-[12.5px] font-mono rounded border bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none ${
                           invalidRange
                             ? 'border-red-500 focus:border-red-600'
-                            : 'border-slate-300 focus:border-[#C83228]'
+                            : 'border-slate-300 dark:border-slate-700 focus:border-[#C83228]'
                         }`}
                       />
                     </div>
@@ -375,12 +375,12 @@ export function MergeStudio({
           )}
 
           {/* Output configuration & execute */}
-          <div className="p-5 bg-slate-50/70 space-y-4">
+          <div className="p-5 bg-slate-50/70 dark:bg-slate-800/50 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label
                   htmlFor="merge-output-name"
-                  className="block text-[12.5px] font-medium text-slate-700 mb-1.5"
+                  className="block text-[12.5px] font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
                   {t(locale, 'mergeOutputNameLabel')}
                 </label>
@@ -389,14 +389,14 @@ export function MergeStudio({
                   type="text"
                   value={outputName}
                   onChange={(e) => setOutputName(e.target.value)}
-                  className="w-full px-3 py-2 text-[13.5px] rounded-md border border-slate-300 bg-white text-slate-900 focus:border-[#C83228] focus:outline-none"
+                  className="w-full px-3 py-2 text-[13.5px] rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:border-[#C83228] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="merge-output-folder"
-                  className="block text-[12.5px] font-medium text-slate-700 mb-1.5"
+                  className="block text-[12.5px] font-medium text-slate-700 dark:text-slate-300 mb-1.5"
                 >
                   {t(locale, 'mergeOutputFolderLabel')}
                 </label>
@@ -404,7 +404,7 @@ export function MergeStudio({
                   id="merge-output-folder"
                   value={targetFolderId}
                   onChange={(e) => setTargetFolderId(e.target.value)}
-                  className="w-full px-3 py-2 text-[13.5px] rounded-md border border-slate-300 bg-white text-slate-900 focus:border-[#C83228] focus:outline-none"
+                  className="w-full px-3 py-2 text-[13.5px] rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:border-[#C83228] focus:outline-none"
                 >
                   {folders.map((folder) => (
                     <option key={folder.id} value={folder.id}>
@@ -418,7 +418,7 @@ export function MergeStudio({
             {validationError && (
               <div
                 role="alert"
-                className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-md border border-red-200 bg-red-50 text-red-800 text-[13px]"
+                className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-md border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 text-red-800 dark:text-red-300 text-[13px]"
               >
                 <span>{validationError}</span>
                 <button
@@ -433,7 +433,7 @@ export function MergeStudio({
             )}
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-              <p className="text-[13px] font-mono tabular-nums text-slate-600">
+              <p className="text-[13px] font-mono tabular-nums text-slate-600 dark:text-slate-400">
                 {t(locale, 'mergeTotalSummary', {
                   files: validQueue.length,
                   pages: summary.totalPages,
@@ -445,7 +445,7 @@ export function MergeStudio({
                   <button
                     type="button"
                     onClick={() => onDownloadFile(lastMerged)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 text-[13px] font-medium whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-[13px] font-medium whitespace-nowrap"
                   >
                     <Download className="w-4 h-4" aria-hidden="true" />
                     <span>{t(locale, 'mergeDownloadLast')}</span>

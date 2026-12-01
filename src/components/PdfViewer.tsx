@@ -36,6 +36,8 @@ import { PdfThumbnail } from './PdfThumbnail';
 
 interface PdfViewerProps {
   locale: Locale;
+  darkMode: boolean;
+  onToggleDarkMode: () => void;
   files: ManagedPdfFile[];
   folders: PdfFolder[];
   activeFileId: string | null;
@@ -53,6 +55,8 @@ interface TabState {
 
 export function PdfViewer({
   locale,
+  darkMode,
+  onToggleDarkMode,
   files,
   folders,
   activeFileId,
@@ -73,7 +77,7 @@ export function PdfViewer({
   );
   const [tabStates, setTabStates] = useState<Record<string, TabState>>({});
   const [layoutMode, setLayoutMode] = useState<ReaderLayoutMode>('single');
-  const [nightMode, setNightMode] = useState(false);
+  const nightMode = darkMode;
 
   // PDFCraft-inspired search-as-you-type inside document
   const [searchQuery, setSearchQuery] = useState('');
@@ -224,7 +228,7 @@ export function PdfViewer({
   if (!activeFile) {
     return (
       <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
-        <p className="text-[15px] text-slate-600">
+        <p className="text-[15px] text-slate-600 dark:text-slate-400">
           {t(locale, 'noDocumentsAvailable')}
         </p>
       </div>
@@ -260,7 +264,7 @@ export function PdfViewer({
       {/* Folio-inspired Multi-Tab Document Bar */}
       <div
         data-testid="viewer-tab-bar"
-        className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-200"
+        className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-200 dark:border-slate-800"
       >
         {openTabIds.map((tabId) => {
           const tabFile = files.find((f) => f.id === tabId);
@@ -271,8 +275,8 @@ export function PdfViewer({
               key={tabId}
               className={`group inline-flex items-center gap-2 pl-3 pr-2 py-1.5 rounded-t-md border text-[13px] transition-colors shrink-0 max-w-[230px] ${
                 isActive
-                  ? 'bg-white border-slate-300 border-b-white text-slate-900 font-medium -mb-px'
-                  : 'bg-slate-100/80 border-transparent text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 border-b-white dark:border-b-slate-900 text-slate-900 dark:text-slate-100 font-medium -mb-px'
+                  : 'bg-slate-100/80 dark:bg-slate-800/70 border-transparent text-slate-600 dark:text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               <button
@@ -282,7 +286,7 @@ export function PdfViewer({
               >
                 <FileText
                   className={`w-3.5 h-3.5 shrink-0 ${
-                    isActive ? 'text-[#C83228]' : 'text-slate-400'
+                    isActive ? 'text-[#C83228] dark:text-red-400' : 'text-slate-400 dark:text-slate-500'
                   }`}
                   aria-hidden="true"
                 />
@@ -293,7 +297,7 @@ export function PdfViewer({
                   type="button"
                   onClick={() => handleCloseTab(tabFile.id)}
                   aria-label={`${t(locale, 'viewerCloseTab')} ${tabFile.name}`}
-                  className="p-0.5 rounded text-slate-400 hover:text-slate-800 hover:bg-slate-200/70 shrink-0"
+                  className="p-0.5 rounded text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-200/70 dark:hover:bg-slate-700 shrink-0"
                 >
                   <X className="w-3 h-3" aria-hidden="true" />
                 </button>
@@ -309,7 +313,7 @@ export function PdfViewer({
               aria-label={t(locale, 'viewerAddTab')}
               value=""
               onChange={(e) => handleOpenNewTab(e.target.value)}
-              className="py-1 px-2 text-[12.5px] rounded border border-slate-200 bg-white text-slate-700 hover:border-slate-300 focus:outline-none max-w-[160px]"
+              className="py-1 px-2 text-[12.5px] rounded border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-slate-300 dark:hover:border-slate-600 focus:outline-none max-w-[160px]"
             >
               <option value="">{t(locale, 'viewerAddTab')}...</option>
               {closedFiles.map((file) => (
@@ -323,12 +327,12 @@ export function PdfViewer({
       </div>
 
       {/* Top reader toolbar: View Modes, Page Navigation, Zoom, Night Mode & Download */}
-      <div className="bg-white border border-slate-200 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
         {/* View Mode Switcher (KillerPDF: Single / Two-Page / Continuous) */}
         <div
           role="group"
           aria-label="Layout"
-          className="inline-flex items-center p-0.5 rounded-md border border-slate-300 bg-slate-100"
+          className="inline-flex items-center p-0.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800"
         >
           <button
             type="button"
@@ -336,8 +340,8 @@ export function PdfViewer({
             aria-pressed={layoutMode === 'single'}
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[12.5px] font-medium whitespace-nowrap transition-colors ${
               layoutMode === 'single'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             <Square className="w-3.5 h-3.5" aria-hidden="true" />
@@ -349,8 +353,8 @@ export function PdfViewer({
             aria-pressed={layoutMode === 'double'}
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[12.5px] font-medium whitespace-nowrap transition-colors ${
               layoutMode === 'double'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             <Columns2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -362,8 +366,8 @@ export function PdfViewer({
             aria-pressed={layoutMode === 'continuous'}
             className={`inline-flex items-center gap-1 px-2.5 py-1 rounded text-[12.5px] font-medium whitespace-nowrap transition-colors ${
               layoutMode === 'continuous'
-                ? 'bg-white text-slate-900 shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
             }`}
           >
             <Rows3 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -380,13 +384,13 @@ export function PdfViewer({
             }
             disabled={pageNumber <= 1 || layoutMode === 'continuous'}
             aria-label={t(locale, 'viewerPrevPage')}
-            className="p-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-35"
+            className="p-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-35"
           >
             <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           </button>
           <span
             data-testid="viewer-page-indicator"
-            className="text-[13px] font-mono tabular-nums text-slate-700 min-w-[110px] text-center"
+            className="text-[13px] font-mono tabular-nums text-slate-700 dark:text-slate-200 min-w-[110px] text-center"
           >
             {t(locale, 'viewerPageOf', {
               current: pageNumber,
@@ -405,7 +409,7 @@ export function PdfViewer({
                 activeFile.pageCount || layoutMode === 'continuous'
             }
             aria-label={t(locale, 'viewerNextPage')}
-            className="p-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-35"
+            className="p-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 disabled:opacity-35"
           >
             <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -421,11 +425,11 @@ export function PdfViewer({
               })
             }
             aria-label={t(locale, 'viewerZoomOut')}
-            className="p-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700"
+            className="p-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200"
           >
             <ZoomOut className="w-4 h-4" aria-hidden="true" />
           </button>
-          <span className="text-[12.5px] font-mono tabular-nums text-slate-700 w-11 text-center">
+          <span className="text-[12.5px] font-mono tabular-nums text-slate-700 dark:text-slate-200 w-11 text-center">
             {Math.round(zoom * 100)}%
           </span>
           <button
@@ -436,7 +440,7 @@ export function PdfViewer({
               })
             }
             aria-label={t(locale, 'viewerZoomIn')}
-            className="p-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700"
+            className="p-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200"
           >
             <ZoomIn className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -444,12 +448,12 @@ export function PdfViewer({
           <button
             type="button"
             data-testid="viewer-night-toggle"
-            onClick={() => setNightMode((prev) => !prev)}
+            onClick={onToggleDarkMode}
             aria-pressed={nightMode}
             title={t(locale, 'viewerNightMode')}
             className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border text-[12.5px] font-medium whitespace-nowrap transition-colors ${
               nightMode
-                ? 'border-slate-800 bg-slate-900 text-amber-300'
+                ? 'border-slate-700 bg-slate-800 hover:bg-slate-700 text-amber-300'
                 : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
             }`}
           >
@@ -464,7 +468,7 @@ export function PdfViewer({
           <button
             type="button"
             onClick={() => onDownloadFile(activeFile)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-[13px] font-medium whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 text-[13px] font-medium whitespace-nowrap"
           >
             <Download className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t(locale, 'actionDownload')}</span>
@@ -562,7 +566,7 @@ export function PdfViewer({
           )}
         </div>
 
-        <aside className="lg:col-span-4 bg-white border border-slate-200 rounded-lg divide-y divide-slate-200">
+        <aside className="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg divide-y divide-slate-200 dark:divide-slate-800">
           {/* In-Document Search-as-You-Type (PDFCraft) */}
           <div className="p-4 space-y-2.5">
             <div className="relative">
@@ -577,7 +581,7 @@ export function PdfViewer({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t(locale, 'viewerSearchPlaceholder')}
                 aria-label={t(locale, 'viewerSearchPlaceholder')}
-                className="w-full pl-9 pr-3 py-1.5 text-[13px] rounded-md border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-[#C83228] focus:outline-none"
+                className="w-full pl-9 pr-3 py-1.5 text-[13px] rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#C83228] focus:outline-none"
               />
             </div>
 
@@ -585,14 +589,14 @@ export function PdfViewer({
               <div className="space-y-1.5">
                 <p
                   data-testid="viewer-search-count"
-                  className="text-[11.5px] font-mono tabular-nums text-slate-500"
+                  className="text-[11.5px] font-mono tabular-nums text-slate-500 dark:text-slate-400"
                 >
                   {totalMatchCount > 0
                     ? t(locale, 'viewerSearchMatches', { count: totalMatchCount })
                     : t(locale, 'viewerSearchNoMatch')}
                 </p>
                 {searchMatches.length > 0 && (
-                  <ul className="max-h-40 overflow-y-auto divide-y divide-slate-100 border border-slate-200 rounded-md">
+                  <ul className="max-h-40 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-700 rounded-md">
                     {searchMatches.map((m) => (
                       <li key={m.pageNumber}>
                         <button
@@ -603,13 +607,13 @@ export function PdfViewer({
                             }
                             updateCurrentTab({ page: m.pageNumber });
                           }}
-                          className="w-full text-left px-2.5 py-1.5 hover:bg-slate-50 transition-colors space-y-0.5"
+                          className="w-full text-left px-2.5 py-1.5 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors space-y-0.5"
                         >
-                          <div className="flex items-center justify-between text-[11.5px] font-mono text-[#C83228]">
+                          <div className="flex items-center justify-between text-[11.5px] font-mono text-[#C83228] dark:text-red-400">
                             <span>{t(locale, 'pageLabel', { num: m.pageNumber })}</span>
                             <span>×{m.count}</span>
                           </div>
-                          <p className="text-[12px] text-slate-600 line-clamp-2">
+                          <p className="text-[12px] text-slate-600 dark:text-slate-400 line-clamp-2">
                             {m.snippet}
                           </p>
                         </button>
@@ -622,29 +626,29 @@ export function PdfViewer({
           </div>
 
           <div className="p-5 space-y-3">
-            <h2 className="text-[15px] font-semibold text-slate-900">
+            <h2 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">
               {t(locale, 'viewerProperties')}
             </h2>
             <dl className="space-y-2.5 text-[13px]">
               <div className="flex justify-between gap-3">
-                <dt className="text-slate-500">{t(locale, 'colFolder')}</dt>
-                <dd className="text-slate-900 font-medium text-right">{folderName}</dd>
+                <dt className="text-slate-500 dark:text-slate-400">{t(locale, 'colFolder')}</dt>
+                <dd className="text-slate-900 dark:text-slate-100 font-medium text-right">{folderName}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-slate-500">{t(locale, 'colPages')}</dt>
-                <dd className="text-slate-900 font-mono tabular-nums">
+                <dt className="text-slate-500 dark:text-slate-400">{t(locale, 'colPages')}</dt>
+                <dd className="text-slate-900 dark:text-slate-100 font-mono tabular-nums">
                   {activeFile.pageCount}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-slate-500">{t(locale, 'colSize')}</dt>
-                <dd className="text-slate-900 font-mono tabular-nums">
+                <dt className="text-slate-500 dark:text-slate-400">{t(locale, 'colSize')}</dt>
+                <dd className="text-slate-900 dark:text-slate-100 font-mono tabular-nums">
                   {formatBytes(activeFile.size, locale)}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-slate-500">{t(locale, 'colUpdated')}</dt>
-                <dd className="text-slate-900 font-mono tabular-nums">
+                <dt className="text-slate-500 dark:text-slate-400">{t(locale, 'colUpdated')}</dt>
+                <dd className="text-slate-900 dark:text-slate-100 font-mono tabular-nums">
                   {formatDate(activeFile.updatedAt, locale)}
                 </dd>
               </div>
@@ -652,33 +656,33 @@ export function PdfViewer({
           </div>
 
           <div className="p-5 space-y-2.5 text-[13px]">
-            <h3 className="text-[13.5px] font-semibold text-slate-900">
+            <h3 className="text-[13.5px] font-semibold text-slate-900 dark:text-slate-100">
               {t(locale, 'metadataSection')}
             </h3>
             <dl className="space-y-2">
               <div>
-                <dt className="text-[12px] text-slate-500">{t(locale, 'metaTitleLabel')}</dt>
-                <dd className="text-slate-800">
+                <dt className="text-[12px] text-slate-500 dark:text-slate-400">{t(locale, 'metaTitleLabel')}</dt>
+                <dd className="text-slate-800 dark:text-slate-200">
                   {activeFile.metadata.title || t(locale, 'viewerEmptyMeta')}
                 </dd>
               </div>
               <div>
-                <dt className="text-[12px] text-slate-500">{t(locale, 'metaAuthorLabel')}</dt>
-                <dd className="text-slate-800">
+                <dt className="text-[12px] text-slate-500 dark:text-slate-400">{t(locale, 'metaAuthorLabel')}</dt>
+                <dd className="text-slate-800 dark:text-slate-200">
                   {activeFile.metadata.author || t(locale, 'viewerEmptyMeta')}
                 </dd>
               </div>
               <div>
-                <dt className="text-[12px] text-slate-500">{t(locale, 'metaSubjectLabel')}</dt>
-                <dd className="text-slate-800">
+                <dt className="text-[12px] text-slate-500 dark:text-slate-400">{t(locale, 'metaSubjectLabel')}</dt>
+                <dd className="text-slate-800 dark:text-slate-200">
                   {activeFile.metadata.subject || t(locale, 'viewerEmptyMeta')}
                 </dd>
               </div>
               <div>
-                <dt className="text-[12px] text-slate-500">
+                <dt className="text-[12px] text-slate-500 dark:text-slate-400">
                   {t(locale, 'metaKeywordsLabel')}
                 </dt>
-                <dd className="text-slate-800">
+                <dd className="text-slate-800 dark:text-slate-200">
                   {activeFile.metadata.keywords || t(locale, 'viewerEmptyMeta')}
                 </dd>
               </div>
@@ -697,17 +701,17 @@ export function PdfViewer({
             <button
               type="button"
               onClick={() => onOpenOrganizer(activeFile.id)}
-              className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-[13.5px] font-medium whitespace-nowrap"
+              className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-[13.5px] font-medium whitespace-nowrap"
             >
-              <Scissors className="w-4 h-4 text-slate-600" aria-hidden="true" />
+              <Scissors className="w-4 h-4 text-slate-600 dark:text-slate-400" aria-hidden="true" />
               <span>{t(locale, 'viewerOpenOrganizer')}</span>
             </button>
             <button
               type="button"
               onClick={() => onOpenStamp(activeFile.id)}
-              className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-[13.5px] font-medium whitespace-nowrap"
+              className="w-full inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-[13.5px] font-medium whitespace-nowrap"
             >
-              <Stamp className="w-4 h-4 text-slate-600" aria-hidden="true" />
+              <Stamp className="w-4 h-4 text-slate-600 dark:text-slate-400" aria-hidden="true" />
               <span>{t(locale, 'viewerOpenStamp')}</span>
             </button>
           </div>

@@ -79,7 +79,7 @@ export function LayoutExportStudio({
   if (!activeFile) {
     return (
       <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
-        <p className="text-[15px] text-slate-600">
+        <p className="text-[15px] text-slate-600 dark:text-slate-400">
           {t(locale, 'noDocumentsAvailable')}
         </p>
       </div>
@@ -245,10 +245,10 @@ export function LayoutExportStudio({
     <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-slate-900">
+          <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
             {t(locale, 'exportTitle')}
           </h1>
-          <p className="text-[14px] text-slate-600 max-w-3xl">
+          <p className="text-[14px] text-slate-600 dark:text-slate-400 max-w-3xl">
             {t(locale, 'exportLead')}
           </p>
         </div>
@@ -261,7 +261,7 @@ export function LayoutExportStudio({
             id="export-doc-select"
             value={activeFile.id}
             onChange={(e) => onSelectFile(e.target.value)}
-            className="px-3 py-2 text-[13.5px] font-medium rounded-md border border-slate-300 bg-white text-slate-900 focus:border-[#C83228] focus:outline-none max-w-[280px]"
+            className="px-3 py-2 text-[13.5px] font-medium rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:border-[#C83228] focus:outline-none max-w-[280px]"
           >
             {files.map((file) => (
               <option key={file.id} value={file.id}>
@@ -275,7 +275,7 @@ export function LayoutExportStudio({
       {/* Studio Tabs */}
       <div
         role="tablist"
-        className="flex flex-wrap items-center gap-1 border-b border-slate-200"
+        className="flex flex-wrap items-center gap-1 border-b border-slate-200 dark:border-slate-800"
       >
         <button
           type="button"
@@ -284,8 +284,8 @@ export function LayoutExportStudio({
           onClick={() => setActiveTab('imposition')}
           className={`inline-flex items-center gap-2 px-4 py-2.5 text-[13.5px] font-medium border-b-2 -mb-px transition-colors whitespace-nowrap ${
             activeTab === 'imposition'
-              ? 'border-[#C83228] text-[#C83228]'
-              : 'border-transparent text-slate-600 hover:text-slate-900'
+              ? 'border-[#C83228] text-[#C83228] dark:text-red-400'
+              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
           }`}
         >
           <BookOpen className="w-4 h-4" aria-hidden="true" />
@@ -299,8 +299,8 @@ export function LayoutExportStudio({
           onClick={() => setActiveTab('crop')}
           className={`inline-flex items-center gap-2 px-4 py-2.5 text-[13.5px] font-medium border-b-2 -mb-px transition-colors whitespace-nowrap ${
             activeTab === 'crop'
-              ? 'border-[#C83228] text-[#C83228]'
-              : 'border-transparent text-slate-600 hover:text-slate-900'
+              ? 'border-[#C83228] text-[#C83228] dark:text-red-400'
+              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
           }`}
         >
           <Crop className="w-4 h-4" aria-hidden="true" />
@@ -314,8 +314,8 @@ export function LayoutExportStudio({
           onClick={() => setActiveTab('export')}
           className={`inline-flex items-center gap-2 px-4 py-2.5 text-[13.5px] font-medium border-b-2 -mb-px transition-colors whitespace-nowrap ${
             activeTab === 'export'
-              ? 'border-[#C83228] text-[#C83228]'
-              : 'border-transparent text-slate-600 hover:text-slate-900'
+              ? 'border-[#C83228] text-[#C83228] dark:text-red-400'
+              : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
           }`}
         >
           <Download className="w-4 h-4" aria-hidden="true" />
@@ -327,41 +327,41 @@ export function LayoutExportStudio({
       {activeTab === 'imposition' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Booklet Imposition Card */}
-          <section className="bg-white border border-slate-200 rounded-lg p-6 flex flex-col justify-between gap-5">
+          <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-6 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-md bg-slate-100 text-[#C83228] flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-md bg-slate-100 dark:bg-slate-800 text-[#C83228] dark:text-red-400 flex items-center justify-center shrink-0">
                   <BookOpen className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="space-y-1">
-                  <h2 className="text-[16px] font-semibold text-slate-900">
+                  <h2 className="text-[16px] font-semibold text-slate-900 dark:text-slate-100">
                     {t(locale, 'bookletTitle')}
                   </h2>
-                  <p className="text-[13px] text-slate-600 leading-relaxed">
+                  <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">
                     {t(locale, 'bookletDesc')}
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-md border border-slate-200 bg-slate-50/80 p-3.5 space-y-2">
-                <p className="text-[12px] font-medium text-slate-600 font-mono tabular-nums">
+              <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 p-3.5 space-y-2">
+                <p className="text-[12px] font-medium text-slate-600 dark:text-slate-400 font-mono tabular-nums">
                   {t(locale, 'pagesUnit', { count: bookletPairs.length })}
                 </p>
                 <div className="grid grid-cols-2 gap-2">
                   {bookletPairs.slice(0, 6).map(([left, right], idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between bg-white border border-slate-200 rounded px-2.5 py-1.5 text-[12px] font-mono tabular-nums text-slate-700"
+                      className="flex items-center justify-between bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-[12px] font-mono tabular-nums text-slate-700 dark:text-slate-300"
                     >
                       <span>{left ?? '—'}</span>
-                      <span className="text-slate-300">|</span>
+                      <span className="text-slate-300 dark:text-slate-600">|</span>
                       <span>{right ?? '—'}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <label className="inline-flex items-center gap-2 text-[13px] text-slate-700 cursor-pointer">
+              <label className="inline-flex items-center gap-2 text-[13px] text-slate-700 dark:text-slate-300 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={drawFoldGuide}
@@ -385,24 +385,24 @@ export function LayoutExportStudio({
           </section>
 
           {/* N-Up Pages per Sheet Card */}
-          <section className="bg-white border border-slate-200 rounded-lg p-6 flex flex-col justify-between gap-5">
+          <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-6 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-md bg-slate-100 text-slate-800 flex items-center justify-center shrink-0">
+                <div className="w-9 h-9 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 flex items-center justify-center shrink-0">
                   <Grid2x2 className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div className="space-y-1">
-                  <h2 className="text-[16px] font-semibold text-slate-900">
+                  <h2 className="text-[16px] font-semibold text-slate-900 dark:text-slate-100">
                     {t(locale, 'nupTitle')}
                   </h2>
-                  <p className="text-[13px] text-slate-600 leading-relaxed">
+                  <p className="text-[13px] text-slate-600 dark:text-slate-400 leading-relaxed">
                     {t(locale, 'nupDesc')}
                   </p>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <p className="text-[12.5px] font-medium text-slate-700">
+                <p className="text-[12.5px] font-medium text-slate-700 dark:text-slate-300">
                   {t(locale, 'nupPerSheet')}
                 </p>
                 <div className="grid grid-cols-4 gap-2">
@@ -414,8 +414,8 @@ export function LayoutExportStudio({
                       aria-pressed={nupOption === option}
                       className={`py-2.5 rounded-md border font-mono tabular-nums text-[14px] font-semibold transition-colors ${
                         nupOption === option
-                          ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                          : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                          ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                          : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                       }`}
                     >
                       {option}-up
@@ -424,7 +424,7 @@ export function LayoutExportStudio({
                 </div>
               </div>
 
-              <p className="text-[13px] font-mono tabular-nums text-slate-600">
+              <p className="text-[13px] font-mono tabular-nums text-slate-600 dark:text-slate-400">
                 {t(locale, 'pagesUnit', { count: nupSheetsCount })}
               </p>
             </div>
@@ -434,7 +434,7 @@ export function LayoutExportStudio({
               data-testid="generate-nup-btn"
               onClick={handleGenerateNUp}
               disabled={busy}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-slate-900 hover:bg-slate-800 disabled:opacity-45 text-white text-[13.5px] font-medium whitespace-nowrap"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-md bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white disabled:opacity-45 text-white dark:text-slate-900 text-[13.5px] font-medium whitespace-nowrap"
             >
               <Grid2x2 className="w-4 h-4" aria-hidden="true" />
               <span>{t(locale, 'nupGenerate')}</span>
@@ -446,19 +446,19 @@ export function LayoutExportStudio({
       {/* TAB 2: Page Crop */}
       {activeTab === 'crop' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <section className="lg:col-span-6 bg-white border border-slate-200 rounded-lg p-6 space-y-5">
+          <section className="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-6 space-y-5">
             <div className="space-y-1">
-              <h2 className="text-[16px] font-semibold text-slate-900">
+              <h2 className="text-[16px] font-semibold text-slate-900 dark:text-slate-100">
                 {t(locale, 'cropTitle')}
               </h2>
-              <p className="text-[13px] text-slate-600">{t(locale, 'cropDesc')}</p>
+              <p className="text-[13px] text-slate-600 dark:text-slate-400">{t(locale, 'cropDesc')}</p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label
                   htmlFor="crop-top"
-                  className="block text-[12px] font-medium text-slate-700 mb-1"
+                  className="block text-[12px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                 >
                   {t(locale, 'cropTop')}
                 </label>
@@ -469,13 +469,13 @@ export function LayoutExportStudio({
                   max={80}
                   value={cropTop}
                   onChange={(e) => setCropTop(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full px-3 py-2 text-[13.5px] font-mono tabular-nums rounded-md border border-slate-300"
+                  className="w-full px-3 py-2 text-[13.5px] font-mono tabular-nums rounded-md border border-slate-300 dark:border-slate-700"
                 />
               </div>
               <div>
                 <label
                   htmlFor="crop-right"
-                  className="block text-[12px] font-medium text-slate-700 mb-1"
+                  className="block text-[12px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                 >
                   {t(locale, 'cropRight')}
                 </label>
@@ -486,13 +486,13 @@ export function LayoutExportStudio({
                   max={60}
                   value={cropRight}
                   onChange={(e) => setCropRight(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full px-3 py-2 text-[13.5px] font-mono tabular-nums rounded-md border border-slate-300"
+                  className="w-full px-3 py-2 text-[13.5px] font-mono tabular-nums rounded-md border border-slate-300 dark:border-slate-700"
                 />
               </div>
               <div>
                 <label
                   htmlFor="crop-bottom"
-                  className="block text-[12px] font-medium text-slate-700 mb-1"
+                  className="block text-[12px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                 >
                   {t(locale, 'cropBottom')}
                 </label>
@@ -503,13 +503,13 @@ export function LayoutExportStudio({
                   max={80}
                   value={cropBottom}
                   onChange={(e) => setCropBottom(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full px-3 py-2 text-[13.5px] font-mono tabular-nums rounded-md border border-slate-300"
+                  className="w-full px-3 py-2 text-[13.5px] font-mono tabular-nums rounded-md border border-slate-300 dark:border-slate-700"
                 />
               </div>
               <div>
                 <label
                   htmlFor="crop-left"
-                  className="block text-[12px] font-medium text-slate-700 mb-1"
+                  className="block text-[12px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                 >
                   {t(locale, 'cropLeft')}
                 </label>
@@ -520,7 +520,7 @@ export function LayoutExportStudio({
                   max={60}
                   value={cropLeft}
                   onChange={(e) => setCropLeft(Math.max(0, Number(e.target.value) || 0))}
-                  className="w-full px-3 py-2 text-[13.5px] font-mono tabular-nums rounded-md border border-slate-300"
+                  className="w-full px-3 py-2 text-[13.5px] font-mono tabular-nums rounded-md border border-slate-300 dark:border-slate-700"
                 />
               </div>
             </div>
@@ -536,7 +536,7 @@ export function LayoutExportStudio({
                     setCropBottom(preset);
                     setCropLeft(preset);
                   }}
-                  className="px-2.5 py-1 rounded border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[12px] font-mono text-slate-700"
+                  className="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-[12px] font-mono text-slate-700 dark:text-slate-300"
                 >
                   {preset} mm
                 </button>
@@ -555,8 +555,8 @@ export function LayoutExportStudio({
             </button>
           </section>
 
-          <section className="lg:col-span-6 bg-[#EAECEF] border border-slate-200 rounded-lg p-6 flex items-center justify-center min-h-[380px]">
-            <div className="relative w-[220px] h-[311px] bg-white border border-slate-300 shadow-sm overflow-hidden">
+          <section className="lg:col-span-6 bg-[#EAECEF] dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-6 flex items-center justify-center min-h-[380px]">
+            <div className="relative w-[220px] h-[311px] bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 shadow-sm overflow-hidden">
               <PdfThumbnail
                 fileId={activeFile.id}
                 updatedAt={activeFile.updatedAt}
@@ -585,22 +585,22 @@ export function LayoutExportStudio({
       {activeTab === 'export' && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {/* Export Images */}
-          <section className="bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between gap-4">
+          <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 flex flex-col justify-between gap-4">
             <div className="space-y-3">
-              <div className="w-9 h-9 rounded-md bg-slate-100 text-slate-700 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center">
                 <FileImage className="w-4 h-4" aria-hidden="true" />
               </div>
-              <h2 className="text-[15.5px] font-semibold text-slate-900">
+              <h2 className="text-[15.5px] font-semibold text-slate-900 dark:text-slate-100">
                 {t(locale, 'exportImagesTitle')}
               </h2>
-              <p className="text-[13px] text-slate-600">
+              <p className="text-[13px] text-slate-600 dark:text-slate-400">
                 {t(locale, 'exportImagesDesc')}
               </p>
 
               <div>
                 <label
                   htmlFor="export-img-page"
-                  className="block text-[12px] font-medium text-slate-700 mb-1"
+                  className="block text-[12px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                 >
                   {t(locale, 'exportPageSelect')}
                 </label>
@@ -618,7 +618,7 @@ export function LayoutExportStudio({
                       )
                     )
                   }
-                  className="w-24 px-2.5 py-1.5 text-[13px] font-mono tabular-nums rounded border border-slate-300"
+                  className="w-24 px-2.5 py-1.5 text-[13px] font-mono tabular-nums rounded border border-slate-300 dark:border-slate-700"
                 />
               </div>
             </div>
@@ -628,7 +628,7 @@ export function LayoutExportStudio({
                 type="button"
                 onClick={() => handleExportImage('png')}
                 disabled={busy}
-                className="px-3 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-[13px] font-medium text-slate-800 whitespace-nowrap"
+                className="px-3 py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-[13px] font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap"
               >
                 {t(locale, 'exportPngBtn')}
               </button>
@@ -636,7 +636,7 @@ export function LayoutExportStudio({
                 type="button"
                 onClick={() => handleExportImage('jpeg')}
                 disabled={busy}
-                className="px-3 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-[13px] font-medium text-slate-800 whitespace-nowrap"
+                className="px-3 py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-[13px] font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap"
               >
                 {t(locale, 'exportJpgBtn')}
               </button>
@@ -644,15 +644,15 @@ export function LayoutExportStudio({
           </section>
 
           {/* Export Markdown & HTML */}
-          <section className="bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between gap-4">
+          <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 flex flex-col justify-between gap-4">
             <div className="space-y-3">
-              <div className="w-9 h-9 rounded-md bg-slate-100 text-slate-700 flex items-center justify-center">
+              <div className="w-9 h-9 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center">
                 <FileCode2 className="w-4 h-4" aria-hidden="true" />
               </div>
-              <h2 className="text-[15.5px] font-semibold text-slate-900">
+              <h2 className="text-[15.5px] font-semibold text-slate-900 dark:text-slate-100">
                 {t(locale, 'exportTextTitle')}
               </h2>
-              <p className="text-[13px] text-slate-600">
+              <p className="text-[13px] text-slate-600 dark:text-slate-400">
                 {t(locale, 'exportTextDesc')}
               </p>
             </div>
@@ -662,7 +662,7 @@ export function LayoutExportStudio({
                 type="button"
                 onClick={() => handleExportTextFormat('md')}
                 disabled={busy}
-                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-[13px] font-medium text-slate-800 whitespace-nowrap"
+                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-[13px] font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap"
               >
                 <FileText className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{t(locale, 'exportMdBtn')}</span>
@@ -671,7 +671,7 @@ export function LayoutExportStudio({
                 type="button"
                 onClick={() => handleExportTextFormat('html')}
                 disabled={busy}
-                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-[13px] font-medium text-slate-800 whitespace-nowrap"
+                className="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-[13px] font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap"
               >
                 <FileCode2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{t(locale, 'exportHtmlBtn')}</span>
@@ -680,15 +680,15 @@ export function LayoutExportStudio({
           </section>
 
           {/* Flatten Forms */}
-          <section className="bg-white border border-slate-200 rounded-lg p-5 flex flex-col justify-between gap-4">
+          <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 flex flex-col justify-between gap-4">
             <div className="space-y-3">
-              <div className="w-9 h-9 rounded-md bg-slate-100 text-[#C83228] flex items-center justify-center">
+              <div className="w-9 h-9 rounded-md bg-slate-100 dark:bg-slate-800 text-[#C83228] dark:text-red-400 flex items-center justify-center">
                 <Layers className="w-4 h-4" aria-hidden="true" />
               </div>
-              <h2 className="text-[15.5px] font-semibold text-slate-900">
+              <h2 className="text-[15.5px] font-semibold text-slate-900 dark:text-slate-100">
                 {t(locale, 'flattenTitle')}
               </h2>
-              <p className="text-[13px] text-slate-600">
+              <p className="text-[13px] text-slate-600 dark:text-slate-400">
                 {t(locale, 'flattenDesc')}
               </p>
             </div>
@@ -698,7 +698,7 @@ export function LayoutExportStudio({
               data-testid="flatten-forms-btn"
               onClick={handleFlattenForms}
               disabled={busy}
-              className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-md bg-slate-900 hover:bg-slate-800 disabled:opacity-45 text-white text-[13px] font-medium whitespace-nowrap"
+              className="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-md bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white disabled:opacity-45 text-white dark:text-slate-900 text-[13px] font-medium whitespace-nowrap"
             >
               <Layers className="w-4 h-4" aria-hidden="true" />
               <span>{t(locale, 'flattenBtn')}</span>

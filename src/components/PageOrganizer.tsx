@@ -244,7 +244,7 @@ export function PageOrganizer({
   if (!activeFile) {
     return (
       <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
-        <p className="text-[15px] text-slate-600">
+        <p className="text-[15px] text-slate-600 dark:text-slate-400">
           {t(locale, 'noDocumentsAvailable')}
         </p>
       </div>
@@ -255,10 +255,10 @@ export function PageOrganizer({
     <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-slate-900">
+          <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
             {t(locale, 'organizeTitle')}
           </h1>
-          <p className="text-[14.5px] text-slate-600 max-w-2xl">
+          <p className="text-[14.5px] text-slate-600 dark:text-slate-400 max-w-2xl">
             {t(locale, 'organizeLead')}
           </p>
         </div>
@@ -266,7 +266,7 @@ export function PageOrganizer({
         <div className="flex flex-col sm:flex-row sm:items-center gap-2 shrink-0">
           <label
             htmlFor="organizer-file-select"
-            className="text-[12.5px] font-medium text-slate-500 whitespace-nowrap"
+            className="text-[12.5px] font-medium text-slate-500 dark:text-slate-400 whitespace-nowrap"
           >
             {t(locale, 'selectDocumentLabel')}
           </label>
@@ -274,7 +274,7 @@ export function PageOrganizer({
             id="organizer-file-select"
             value={activeFile.id}
             onChange={(e) => onSelectFile(e.target.value)}
-            className="px-3 py-2 text-[13.5px] rounded-md border border-slate-300 bg-white text-slate-900 focus:border-[#C83228] focus:outline-none max-w-[300px]"
+            className="px-3 py-2 text-[13.5px] rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:border-[#C83228] focus:outline-none max-w-[300px]"
           >
             {files.map((file) => (
               <option key={file.id} value={file.id}>
@@ -286,9 +286,9 @@ export function PageOrganizer({
       </div>
 
       {/* Action bar for page mutations */}
-      <div className="bg-white border border-slate-200 rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3 text-[13px] text-slate-600 font-mono tabular-nums">
-          <span className="font-sans font-medium text-slate-900 truncate max-w-[260px]">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3 text-[13px] text-slate-600 dark:text-slate-400 font-mono tabular-nums">
+          <span className="font-sans font-medium text-slate-900 dark:text-slate-100 truncate max-w-[260px]">
             {activeFile.name}
           </span>
           <span aria-hidden="true">·</span>
@@ -298,7 +298,7 @@ export function PageOrganizer({
           {isDirty && (
             <>
               <span aria-hidden="true">·</span>
-              <span className="font-sans font-medium text-[#C83228]">
+              <span className="font-sans font-medium text-[#C83228] dark:text-red-400">
                 {t(locale, 'unsavedChangesNotice', { count: plan.length })}
               </span>
             </>
@@ -309,7 +309,7 @@ export function PageOrganizer({
           <button
             type="button"
             onClick={rotateAllRight}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[13px] font-medium whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-[13px] font-medium whitespace-nowrap"
           >
             <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t(locale, 'rotateAllRight')}</span>
@@ -319,7 +319,7 @@ export function PageOrganizer({
             <button
               type="button"
               onClick={() => setPlan(buildInitialPlan(activeFile))}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[13px] font-medium whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-[13px] font-medium whitespace-nowrap"
             >
               <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t(locale, 'resetChanges')}</span>
@@ -330,7 +330,7 @@ export function PageOrganizer({
             type="button"
             onClick={() => handleSave(true)}
             disabled={busy || !isDirty}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-45 text-slate-800 text-[13px] font-medium whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-45 text-slate-800 dark:text-slate-200 text-[13px] font-medium whitespace-nowrap"
           >
             <Copy className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t(locale, 'saveAsCopy')}</span>
@@ -349,16 +349,16 @@ export function PageOrganizer({
       </div>
 
       {/* Split & Extract strip */}
-      <section className="bg-white border border-slate-200 rounded-lg p-5 space-y-3">
+      <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[15px] font-semibold text-slate-900">
+          <h2 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">
             {t(locale, 'splitSectionTitle')}
           </h2>
           {selectedPlanIds.length > 0 && (
             <button
               type="button"
               onClick={applySelectedToSplitRange}
-              className="text-[12.5px] font-medium text-[#C83228] hover:underline whitespace-nowrap"
+              className="text-[12.5px] font-medium text-[#C83228] dark:text-red-400 hover:underline whitespace-nowrap"
             >
               {t(locale, 'splitUseSelected', { count: selectedPlanIds.length })}
             </button>
@@ -369,7 +369,7 @@ export function PageOrganizer({
           <div className="md:col-span-4">
             <label
               htmlFor="split-range-input"
-              className="block text-[12.5px] font-medium text-slate-700 mb-1"
+              className="block text-[12.5px] font-medium text-slate-700 dark:text-slate-300 mb-1"
             >
               {t(locale, 'splitRangeLabel')}
             </label>
@@ -379,14 +379,14 @@ export function PageOrganizer({
               value={splitRange}
               onChange={(e) => setSplitRange(e.target.value)}
               placeholder={t(locale, 'splitRangePlaceholder')}
-              className="w-full px-3 py-2 text-[13.5px] font-mono rounded-md border border-slate-300 bg-white text-slate-900 focus:border-[#C83228] focus:outline-none"
+              className="w-full px-3 py-2 text-[13.5px] font-mono rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:border-[#C83228] focus:outline-none"
             />
           </div>
 
           <div className="md:col-span-5">
             <label
               htmlFor="split-output-input"
-              className="block text-[12.5px] font-medium text-slate-700 mb-1"
+              className="block text-[12.5px] font-medium text-slate-700 dark:text-slate-300 mb-1"
             >
               {t(locale, 'splitOutputName')}
             </label>
@@ -395,7 +395,7 @@ export function PageOrganizer({
               type="text"
               value={splitOutputName}
               onChange={(e) => setSplitOutputName(e.target.value)}
-              className="w-full px-3 py-2 text-[13.5px] rounded-md border border-slate-300 bg-white text-slate-900 focus:border-[#C83228] focus:outline-none"
+              className="w-full px-3 py-2 text-[13.5px] rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:border-[#C83228] focus:outline-none"
             />
           </div>
 
@@ -404,7 +404,7 @@ export function PageOrganizer({
               type="button"
               onClick={handleSplitExtract}
               disabled={busy}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white text-[13.5px] font-medium whitespace-nowrap"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded-md bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white disabled:opacity-50 text-white dark:text-slate-900 text-[13.5px] font-medium whitespace-nowrap"
             >
               <Scissors className="w-4 h-4" aria-hidden="true" />
               <span>{t(locale, 'splitRunAction')}</span>
@@ -424,30 +424,30 @@ export function PageOrganizer({
             <article
               key={item.planId}
               data-testid="organizer-page-card"
-              className={`bg-white border rounded-lg overflow-hidden flex flex-col transition-colors ${
-                isSelected ? 'border-[#C83228]' : 'border-slate-200'
+              className={`bg-white dark:bg-slate-900 border rounded-lg overflow-hidden flex flex-col transition-colors ${
+                isSelected ? 'border-[#C83228]' : 'border-slate-200 dark:border-slate-800'
               }`}
             >
-              <div className="px-3.5 py-2.5 border-b border-slate-200 bg-slate-50/70 flex items-center justify-between gap-2">
-                <label className="flex items-center gap-2 cursor-pointer text-[13px] font-medium text-slate-900 tabular-nums">
+              <div className="px-3.5 py-2.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 flex items-center justify-between gap-2">
+                <label className="flex items-center gap-2 cursor-pointer text-[13px] font-medium text-slate-900 dark:text-slate-100 tabular-nums">
                   <input
                     type="checkbox"
                     checked={isSelected}
                     onChange={() => toggleSelectPage(item.planId)}
                     aria-label={t(locale, 'selectPage', { num: idx + 1 })}
-                    className="w-4 h-4 rounded border-slate-300 accent-[#C83228]"
+                    className="w-4 h-4 rounded border-slate-300 dark:border-slate-700 accent-[#C83228]"
                   />
                   <span>{t(locale, 'pageLabel', { num: idx + 1 })}</span>
                 </label>
 
-                <span className="text-[11.5px] font-mono tabular-nums text-slate-500">
+                <span className="text-[11.5px] font-mono tabular-nums text-slate-500 dark:text-slate-400">
                   {t(locale, 'originalPageHint', { num: item.sourceIndex + 1 })}
                   {item.rotationDelta !== 0 ? ` · ${item.rotationDelta}°` : ''}
                 </span>
               </div>
 
               <div className="p-4 bg-slate-100/70 flex items-center justify-center">
-                <div className="w-[152px] h-[214px] border border-slate-200 bg-white shadow-xs overflow-hidden">
+                <div className="w-[152px] h-[214px] border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs overflow-hidden">
                   <PdfThumbnail
                     fileId={activeFile.id}
                     updatedAt={activeFile.updatedAt}
@@ -461,7 +461,7 @@ export function PageOrganizer({
                 </div>
               </div>
 
-              <div className="px-2.5 py-2 border-t border-slate-200 flex items-center justify-between gap-1">
+              <div className="px-2.5 py-2 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-1">
                 <div className="flex items-center gap-0.5">
                   <button
                     type="button"
@@ -469,7 +469,7 @@ export function PageOrganizer({
                     disabled={idx === 0}
                     aria-label={`${t(locale, 'moveLeft')} ${idx + 1}`}
                     title={t(locale, 'moveLeft')}
-                    className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30"
+                    className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30"
                   >
                     <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -479,7 +479,7 @@ export function PageOrganizer({
                     disabled={idx === plan.length - 1}
                     aria-label={`${t(locale, 'moveRight')} ${idx + 1}`}
                     title={t(locale, 'moveRight')}
-                    className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-30"
+                    className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-30"
                   >
                     <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -491,7 +491,7 @@ export function PageOrganizer({
                     onClick={() => rotatePage(item.planId, -90)}
                     aria-label={`${t(locale, 'rotateLeft')} ${idx + 1}`}
                     title={t(locale, 'rotateLeft')}
-                    className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                    className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
                     <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -500,7 +500,7 @@ export function PageOrganizer({
                     onClick={() => rotatePage(item.planId, 90)}
                     aria-label={`${t(locale, 'rotateRight')} ${idx + 1}`}
                     title={t(locale, 'rotateRight')}
-                    className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                    className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
                     <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -509,7 +509,7 @@ export function PageOrganizer({
                     onClick={() => duplicatePage(idx)}
                     aria-label={`${t(locale, 'duplicatePage')} ${idx + 1}`}
                     title={t(locale, 'duplicatePage')}
-                    className="p-1.5 rounded text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                    className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
                   >
                     <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -518,7 +518,7 @@ export function PageOrganizer({
                     onClick={() => removePage(item.planId)}
                     aria-label={`${t(locale, 'removePage')} ${idx + 1}`}
                     title={t(locale, 'removePage')}
-                    className="p-1.5 rounded text-slate-500 hover:text-[#C83228] hover:bg-red-50"
+                    className="p-1.5 rounded text-slate-500 dark:text-slate-400 hover:text-[#C83228] dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50"
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>

@@ -423,13 +423,13 @@ const CHANGELOG_DATA: Record<Locale, ChangelogRelease[]> = {
 function renderSectionIcon(kind: GuideSection['icon']) {
   switch (kind) {
     case 'editor':
-      return <FileEdit className="w-4 h-4 text-[#C83228]" aria-hidden="true" />;
+      return <FileEdit className="w-4 h-4 text-[#C83228] dark:text-red-400" aria-hidden="true" />;
     case 'files':
-      return <FolderKanban className="w-4 h-4 text-[#C83228]" aria-hidden="true" />;
+      return <FolderKanban className="w-4 h-4 text-[#C83228] dark:text-red-400" aria-hidden="true" />;
     case 'docx':
-      return <ScanText className="w-4 h-4 text-[#C83228]" aria-hidden="true" />;
+      return <ScanText className="w-4 h-4 text-[#C83228] dark:text-red-400" aria-hidden="true" />;
     case 'compare':
-      return <GitCompare className="w-4 h-4 text-[#C83228]" aria-hidden="true" />;
+      return <GitCompare className="w-4 h-4 text-[#C83228] dark:text-red-400" aria-hidden="true" />;
   }
 }
 
@@ -462,10 +462,10 @@ export function AboutModal({
         aria-labelledby="about-modal-title"
         data-testid="about-modal"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-3xl max-h-[86vh] bg-white border border-slate-200 rounded-lg shadow-xl flex flex-col overflow-hidden"
+        className="w-full max-w-3xl max-h-[86vh] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-xl flex flex-col overflow-hidden"
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 flex items-start justify-between gap-4 bg-white">
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between gap-4 bg-white dark:bg-slate-900">
           <div className="flex items-start gap-3 min-w-0">
             <div className="w-9 h-9 rounded-md bg-[#C83228] text-white flex items-center justify-center font-display font-bold text-[14px] tracking-tight shrink-0 mt-0.5">
               PC
@@ -474,15 +474,15 @@ export function AboutModal({
               <div className="flex items-center gap-2.5 flex-wrap">
                 <h2
                   id="about-modal-title"
-                  className="text-[18px] font-bold text-slate-900 tracking-tight"
+                  className="text-[18px] font-bold text-slate-900 dark:text-slate-100 tracking-tight"
                 >
                   {t(locale, 'aboutTitle')}
                 </h2>
-                <span className="font-mono text-[11.5px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                <span className="font-mono text-[11.5px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
                   v1.5.0
                 </span>
               </div>
-              <p className="text-[13px] text-slate-600 mt-0.5 leading-snug">
+              <p className="text-[13px] text-slate-600 dark:text-slate-400 mt-0.5 leading-snug">
                 {t(locale, 'aboutSubtitle')}
               </p>
             </div>
@@ -492,14 +492,14 @@ export function AboutModal({
             type="button"
             onClick={onClose}
             aria-label={t(locale, 'aboutClose')}
-            className="p-1.5 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 shrink-0"
+            className="p-1.5 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0"
           >
             <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
         {/* Tab Bar + Guide Language Switcher */}
-        <div className="px-6 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-3">
+        <div className="px-6 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 flex flex-wrap items-center justify-between gap-3">
           <div role="tablist" className="flex items-center gap-6">
             <button
               type="button"
@@ -509,8 +509,8 @@ export function AboutModal({
               onClick={() => setActiveTab('guide')}
               className={`inline-flex items-center gap-2 py-3 text-[13.5px] font-semibold border-b-2 whitespace-nowrap ${
                 activeTab === 'guide'
-                  ? 'border-[#C83228] text-[#C83228]'
-                  : 'border-transparent text-slate-600 hover:text-slate-900'
+                  ? 'border-[#C83228] text-[#C83228] dark:text-red-400'
+                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               <BookOpen className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -525,8 +525,8 @@ export function AboutModal({
               onClick={() => setActiveTab('changelog')}
               className={`inline-flex items-center gap-2 py-3 text-[13.5px] font-semibold border-b-2 whitespace-nowrap ${
                 activeTab === 'changelog'
-                  ? 'border-[#C83228] text-[#C83228]'
-                  : 'border-transparent text-slate-600 hover:text-slate-900'
+                  ? 'border-[#C83228] text-[#C83228] dark:text-red-400'
+                  : 'border-transparent text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               <History className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -540,8 +540,8 @@ export function AboutModal({
             data-testid="about-locale-switcher"
             className="inline-flex items-center gap-1 py-1.5"
           >
-            <Globe className="w-3.5 h-3.5 text-slate-400 mr-1 shrink-0" aria-hidden="true" />
-            <div className="inline-flex items-center rounded-md border border-slate-200 bg-white p-0.5">
+            <Globe className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 mr-1 shrink-0" aria-hidden="true" />
+            <div className="inline-flex items-center rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-0.5">
               {SUPPORTED_LOCALES.map((opt) => {
                 const isActive = locale === opt.code;
                 return (
@@ -555,7 +555,7 @@ export function AboutModal({
                     className={`px-2 py-1 rounded text-[11.5px] font-mono font-semibold whitespace-nowrap ${
                       isActive
                         ? 'bg-[#C83228] text-white'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
                     {opt.shortLabel}
@@ -567,11 +567,11 @@ export function AboutModal({
         </div>
 
         {/* Scrollable Content */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 bg-[#F8F9FA]">
+        <div className="flex-1 overflow-y-auto px-6 py-5 bg-[#F8F9FA] dark:bg-slate-950">
           {activeTab === 'guide' ? (
             <div className="space-y-4" data-testid="about-guide-panel">
-              <div className="rounded-md border border-slate-200 bg-white px-4 py-3 flex items-center gap-2.5 text-[13px] text-slate-700">
-                <Layers className="w-4 h-4 text-[#C83228] shrink-0" aria-hidden="true" />
+              <div className="rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 flex items-center gap-2.5 text-[13px] text-slate-700 dark:text-slate-300">
+                <Layers className="w-4 h-4 text-[#C83228] dark:text-red-400 shrink-0" aria-hidden="true" />
                 <span>{guide.privacyBadge}</span>
               </div>
 
@@ -579,18 +579,18 @@ export function AboutModal({
                 {guide.sections.map((section) => (
                   <article
                     key={section.id}
-                    className="bg-white border border-slate-200 rounded-lg p-4 space-y-2.5"
+                    className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-2.5"
                   >
                     <div className="flex items-center gap-2">
                       {renderSectionIcon(section.icon)}
-                      <h3 className="text-[14px] font-semibold text-slate-900">
+                      <h3 className="text-[14px] font-semibold text-slate-900 dark:text-slate-100">
                         {section.title}
                       </h3>
                     </div>
-                    <p className="text-[12.5px] text-slate-600 leading-relaxed">
+                    <p className="text-[12.5px] text-slate-600 dark:text-slate-400 leading-relaxed">
                       {section.summary}
                     </p>
-                    <ul className="space-y-1.5 text-[12.5px] text-slate-700 leading-relaxed list-disc pl-4">
+                    <ul className="space-y-1.5 text-[12.5px] text-slate-700 dark:text-slate-300 leading-relaxed list-disc pl-4">
                       {section.bullets.map((bullet, idx) => (
                         <li key={idx}>{bullet}</li>
                       ))}
@@ -600,10 +600,10 @@ export function AboutModal({
               </div>
 
               {/* Shortcuts panel */}
-              <div className="bg-white border border-slate-200 rounded-lg p-4 space-y-3">
+              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-3">
                 <div className="flex items-center gap-2">
-                  <Keyboard className="w-4 h-4 text-[#C83228]" aria-hidden="true" />
-                  <h3 className="text-[14px] font-semibold text-slate-900">
+                  <Keyboard className="w-4 h-4 text-[#C83228] dark:text-red-400" aria-hidden="true" />
+                  <h3 className="text-[14px] font-semibold text-slate-900 dark:text-slate-100">
                     {guide.shortcutsTitle}
                   </h3>
                 </div>
@@ -611,12 +611,12 @@ export function AboutModal({
                   {guide.shortcuts.map((item) => (
                     <div
                       key={item.keys}
-                      className="flex items-start gap-2.5 p-2.5 rounded-md bg-slate-50 border border-slate-200/80"
+                      className="flex items-start gap-2.5 p-2.5 rounded-md bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-800"
                     >
-                      <kbd className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-white border border-slate-300 text-slate-800 whitespace-nowrap shrink-0">
+                      <kbd className="font-mono text-[11px] font-semibold px-1.5 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 whitespace-nowrap shrink-0">
                         {item.keys}
                       </kbd>
-                      <span className="text-[12px] text-slate-600 leading-snug">
+                      <span className="text-[12px] text-slate-600 dark:text-slate-400 leading-snug">
                         {item.desc}
                       </span>
                     </div>
@@ -629,7 +629,7 @@ export function AboutModal({
               {releases.map((release, index) => (
                 <article
                   key={release.version}
-                  className="bg-white border border-slate-200 rounded-lg p-4 space-y-2"
+                  className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-2"
                 >
                   <div className="flex items-center justify-between gap-3 flex-wrap">
                     <div className="flex items-center gap-2.5">
@@ -637,21 +637,21 @@ export function AboutModal({
                         className={`font-mono text-[12px] font-bold px-2 py-0.5 rounded ${
                           index === 0
                             ? 'bg-[#C83228] text-white'
-                            : 'bg-slate-100 text-slate-800 border border-slate-200'
+                            : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800'
                         }`}
                       >
                         {release.version}
                       </span>
-                      <h3 className="text-[14px] font-semibold text-slate-900">
+                      <h3 className="text-[14px] font-semibold text-slate-900 dark:text-slate-100">
                         {release.label}
                       </h3>
                     </div>
                     <FileText
-                      className="w-3.5 h-3.5 text-slate-300 shrink-0"
+                      className="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 shrink-0"
                       aria-hidden="true"
                     />
                   </div>
-                  <ul className="space-y-1.5 text-[12.5px] text-slate-700 leading-relaxed list-disc pl-5">
+                  <ul className="space-y-1.5 text-[12.5px] text-slate-700 dark:text-slate-300 leading-relaxed list-disc pl-5">
                     {release.highlights.map((line, i) => (
                       <li key={i}>{line}</li>
                     ))}
@@ -663,14 +663,14 @@ export function AboutModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 border-t border-slate-200 bg-white flex items-center justify-between gap-4">
-          <span className="text-[12px] font-medium text-slate-500">
+        <div className="px-6 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-4">
+          <span className="text-[12px] font-medium text-slate-500 dark:text-slate-400">
             PDFCraft Studio · {t(locale, 'footerWatermark')}
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-1.5 rounded-md bg-slate-900 hover:bg-slate-800 text-white text-[13px] font-medium transition-colors whitespace-nowrap shrink-0"
+            className="px-4 py-1.5 rounded-md bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 text-[13px] font-medium transition-colors whitespace-nowrap shrink-0"
           >
             {t(locale, 'aboutClose')}
           </button>

@@ -162,16 +162,16 @@ export function SignaturePadModal({
       data-testid="signature-pad-modal"
       className="fixed inset-0 z-50 bg-slate-900/45 flex items-center justify-center p-4"
     >
-      <div className="bg-white border border-slate-200 rounded-lg w-full max-w-lg overflow-hidden shadow-xl">
-        <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
-          <h2 className="text-[15.5px] font-semibold text-slate-900">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg w-full max-w-lg overflow-hidden shadow-xl">
+        <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+          <h2 className="text-[15.5px] font-semibold text-slate-900 dark:text-slate-100">
             {t(locale, 'signaturePadTitle')}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label={t(locale, 'cancel')}
-            className="p-1 rounded text-slate-400 hover:text-slate-800 hover:bg-slate-100"
+            className="p-1 rounded text-slate-400 dark:text-slate-500 hover:text-slate-800 dark:hover:text-slate-100 hover:bg-slate-100 dark:hover:bg-slate-800"
           >
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -180,15 +180,15 @@ export function SignaturePadModal({
         <div className="p-5 space-y-4">
           {/* Mode tabs & ink swatches */}
           <div className="flex items-center justify-between gap-3">
-            <div className="inline-flex items-center p-0.5 rounded-md border border-slate-300 bg-slate-100">
+            <div className="inline-flex items-center p-0.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800">
               <button
                 type="button"
                 onClick={() => setMode('draw')}
                 aria-pressed={mode === 'draw'}
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded text-[12.5px] font-medium whitespace-nowrap ${
                   mode === 'draw'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
               >
                 <PenTool className="w-3.5 h-3.5" aria-hidden="true" />
@@ -200,8 +200,8 @@ export function SignaturePadModal({
                 aria-pressed={mode === 'type'}
                 className={`inline-flex items-center gap-1.5 px-3 py-1 rounded text-[12.5px] font-medium whitespace-nowrap ${
                   mode === 'type'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
                 }`}
               >
                 <Type className="w-3.5 h-3.5" aria-hidden="true" />
@@ -219,7 +219,7 @@ export function SignaturePadModal({
                   className={`w-5 h-5 rounded-full border ${
                     inkColor === hex
                       ? 'ring-2 ring-offset-1 ring-slate-900 border-white'
-                      : 'border-slate-300'
+                      : 'border-slate-300 dark:border-slate-700'
                   }`}
                   style={{ backgroundColor: hex }}
                 />
@@ -228,7 +228,7 @@ export function SignaturePadModal({
           </div>
 
           {mode === 'draw' ? (
-            <div className="border border-slate-300 rounded-md bg-slate-50/50 overflow-hidden">
+            <div className="border border-slate-300 dark:border-slate-700 rounded-md bg-slate-50/50 overflow-hidden">
               <canvas
                 ref={canvasRef}
                 data-testid="signature-draw-canvas"
@@ -249,10 +249,10 @@ export function SignaturePadModal({
                 value={typedName}
                 onChange={(e) => setTypedName(e.target.value)}
                 placeholder={t(locale, 'signatureTypePlaceholder')}
-                className="w-full px-3 py-2 text-[14px] rounded-md border border-slate-300 bg-white text-slate-900 focus:border-[#C83228] focus:outline-none"
+                className="w-full px-3 py-2 text-[14px] rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:border-[#C83228] focus:outline-none"
               />
               <div
-                className="h-[100px] rounded-md border border-slate-200 bg-slate-50/60 flex items-center px-5 overflow-hidden"
+                className="h-[100px] rounded-md border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/50 flex items-center px-5 overflow-hidden"
                 style={{
                   color: inkColor,
                   fontFamily: 'Georgia, "Times New Roman", serif',
@@ -269,7 +269,7 @@ export function SignaturePadModal({
             <button
               type="button"
               onClick={handleClear}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-[13px] font-medium text-slate-700"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-[13px] font-medium text-slate-700 dark:text-slate-300"
             >
               <Eraser className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t(locale, 'signatureClear')}</span>
@@ -288,12 +288,12 @@ export function SignaturePadModal({
           </div>
 
           {/* Saved Reusable Signatures */}
-          <div className="pt-3 border-t border-slate-200 space-y-2">
-            <p className="text-[12px] font-medium text-slate-600">
+          <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
+            <p className="text-[12px] font-medium text-slate-600 dark:text-slate-400">
               {t(locale, 'signatureSavedList')}
             </p>
             {savedList.length === 0 ? (
-              <p className="text-[12.5px] text-slate-400">
+              <p className="text-[12.5px] text-slate-400 dark:text-slate-500">
                 {t(locale, 'signatureEmpty')}
               </p>
             ) : (
@@ -301,7 +301,7 @@ export function SignaturePadModal({
                 {savedList.map((sig) => (
                   <div
                     key={sig.id}
-                    className="group border border-slate-200 rounded-md p-2 bg-white hover:border-[#C83228] flex items-center justify-between gap-2"
+                    className="group border border-slate-200 dark:border-slate-800 rounded-md p-2 bg-white dark:bg-slate-900 hover:border-[#C83228] flex items-center justify-between gap-2"
                   >
                     <button
                       type="button"
@@ -319,7 +319,7 @@ export function SignaturePadModal({
                       type="button"
                       onClick={() => handleRemoveSaved(sig.id)}
                       aria-label={t(locale, 'actionDelete')}
-                      className="p-1 rounded text-slate-400 hover:text-[#C83228] shrink-0"
+                      className="p-1 rounded text-slate-400 dark:text-slate-500 hover:text-[#C83228] dark:hover:text-red-400 shrink-0"
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     </button>

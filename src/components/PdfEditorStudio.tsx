@@ -1074,7 +1074,7 @@ export function PdfEditorStudio({
   if (!activeFile) {
     return (
       <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
-        <p className="text-[15px] text-slate-600">
+        <p className="text-[15px] text-slate-600 dark:text-slate-400">
           {t(locale, 'noDocumentsAvailable')}
         </p>
       </div>
@@ -1101,10 +1101,10 @@ export function PdfEditorStudio({
       {/* Header row */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1">
-          <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-slate-900">
+          <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
             {t(locale, 'editorTitle')}
           </h1>
-          <p className="text-[14px] text-slate-600 max-w-2xl">
+          <p className="text-[14px] text-slate-600 dark:text-slate-400 max-w-2xl">
             {t(locale, 'editorLead')}
           </p>
         </div>
@@ -1117,7 +1117,7 @@ export function PdfEditorStudio({
             id="editor-file-select"
             value={activeFile.id}
             onChange={(e) => onSelectFile(e.target.value)}
-            className="pl-3 pr-7 py-2 text-[13.5px] font-medium rounded-md border border-slate-300 bg-white text-slate-900 focus:border-[#C83228] focus:outline-none max-w-[260px]"
+            className="pl-3 pr-7 py-2 text-[13.5px] font-medium rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:border-[#C83228] focus:outline-none max-w-[260px]"
           >
             {files.map((file) => (
               <option key={file.id} value={file.id}>
@@ -1131,7 +1131,7 @@ export function PdfEditorStudio({
             onClick={handlePrint}
             aria-label={t(locale, 'editorPrint')}
             title={t(locale, 'editorPrint')}
-            className="p-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700"
+            className="p-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
           >
             <Printer className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -1141,7 +1141,7 @@ export function PdfEditorStudio({
             onClick={() => onDownloadFile(activeFile)}
             aria-label={t(locale, 'actionDownload')}
             title={t(locale, 'actionDownload')}
-            className="p-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700"
+            className="p-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
           >
             <Download className="w-4 h-4" aria-hidden="true" />
           </button>
@@ -1150,7 +1150,7 @@ export function PdfEditorStudio({
             type="button"
             onClick={() => handleCommit(true)}
             disabled={saving || annotations.length === 0}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-45 text-slate-800 text-[13px] font-medium whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-45 text-slate-800 dark:text-slate-200 text-[13px] font-medium whitespace-nowrap"
           >
             <Copy className="w-3.5 h-3.5" aria-hidden="true" />
             <span>{t(locale, 'saveAsCopy')}</span>
@@ -1171,10 +1171,10 @@ export function PdfEditorStudio({
       {/* Main 3-column PDFescape-inspired workspace: Toolbox | Page Canvas | Inspector */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* Left Toolbox (PDFescape Insert + Annotate + Page grids) */}
-        <aside className="xl:col-span-3 bg-white border border-slate-200 rounded-lg overflow-hidden">
+        <aside className="xl:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
           <div
             role="tablist"
-            className="grid grid-cols-3 border-b border-slate-200 bg-slate-50/70"
+            className="grid grid-cols-3 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50"
           >
             <button
               type="button"
@@ -1188,8 +1188,8 @@ export function PdfEditorStudio({
               }}
               className={`py-2.5 text-[12.5px] font-semibold transition-colors whitespace-nowrap ${
                 toolTab === 'insert'
-                  ? 'bg-white text-[#C83228] border-b-2 border-[#C83228]'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 text-[#C83228] dark:text-red-400 border-b-2 border-[#C83228]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               {t(locale, 'editorTabInsert')}
@@ -1206,8 +1206,8 @@ export function PdfEditorStudio({
               }}
               className={`py-2.5 text-[12.5px] font-semibold transition-colors whitespace-nowrap ${
                 toolTab === 'annotate'
-                  ? 'bg-white text-[#C83228] border-b-2 border-[#C83228]'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 text-[#C83228] dark:text-red-400 border-b-2 border-[#C83228]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               {t(locale, 'editorTabAnnotate')}
@@ -1220,8 +1220,8 @@ export function PdfEditorStudio({
               onClick={() => setToolTab('page')}
               className={`py-2.5 text-[12.5px] font-semibold transition-colors whitespace-nowrap ${
                 toolTab === 'page'
-                  ? 'bg-white text-[#C83228] border-b-2 border-[#C83228]'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 text-[#C83228] dark:text-red-400 border-b-2 border-[#C83228]'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               {t(locale, 'editorTabPage')}
@@ -1236,8 +1236,8 @@ export function PdfEditorStudio({
               aria-pressed={tool === 'select'}
               className={`w-full flex items-center justify-center gap-2 py-2 px-3 rounded-md border text-[13px] font-medium transition-colors whitespace-nowrap ${
                 tool === 'select'
-                  ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                  ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                  : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
               }`}
             >
               <MousePointer2 className="w-4 h-4" aria-hidden="true" />
@@ -1252,8 +1252,8 @@ export function PdfEditorStudio({
                   aria-pressed={tool === 'text'}
                   className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[12.5px] font-medium transition-colors whitespace-nowrap ${
                     tool === 'text'
-                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <Type className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1266,8 +1266,8 @@ export function PdfEditorStudio({
                   aria-pressed={tool === 'whiteout'}
                   className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[12.5px] font-medium transition-colors whitespace-nowrap ${
                     tool === 'whiteout'
-                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <Eraser className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1280,8 +1280,8 @@ export function PdfEditorStudio({
                   aria-pressed={tool === 'image'}
                   className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[12.5px] font-medium transition-colors whitespace-nowrap ${
                     tool === 'image'
-                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <ImageIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1294,8 +1294,8 @@ export function PdfEditorStudio({
                   aria-pressed={tool === 'freehand'}
                   className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[12.5px] font-medium transition-colors whitespace-nowrap ${
                     tool === 'freehand'
-                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <PenTool className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1308,8 +1308,8 @@ export function PdfEditorStudio({
                   aria-pressed={tool === 'link'}
                   className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[12.5px] font-medium transition-colors whitespace-nowrap ${
                     tool === 'link'
-                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <Link2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1322,8 +1322,8 @@ export function PdfEditorStudio({
                   aria-pressed={isFormToolActive}
                   className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[12.5px] font-medium transition-colors whitespace-nowrap ${
                     isFormToolActive
-                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <FormInput className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1340,8 +1340,8 @@ export function PdfEditorStudio({
                   aria-pressed={tool === 'signature'}
                   className={`col-span-2 flex items-center justify-center gap-2 px-2.5 py-2.5 rounded-md border text-[12.5px] font-medium transition-colors whitespace-nowrap ${
                     tool === 'signature'
-                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <FileSignature className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1357,8 +1357,8 @@ export function PdfEditorStudio({
                   aria-pressed={tool === 'note'}
                   className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[11.5px] font-medium transition-colors whitespace-nowrap ${
                     tool === 'note'
-                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <StickyNote className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1375,8 +1375,8 @@ export function PdfEditorStudio({
                   aria-pressed={tool === 'highlight'}
                   className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[11.5px] font-medium transition-colors whitespace-nowrap ${
                     tool === 'highlight'
-                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <Highlighter className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1395,8 +1395,8 @@ export function PdfEditorStudio({
                   aria-pressed={tool === 'insert-caret'}
                   className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[11.5px] font-medium transition-colors whitespace-nowrap ${
                     tool === 'insert-caret'
-                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <TextCursorInput className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1413,8 +1413,8 @@ export function PdfEditorStudio({
                   aria-pressed={tool === 'strikeout'}
                   className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[11.5px] font-medium transition-colors whitespace-nowrap ${
                     tool === 'strikeout'
-                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <Strikethrough className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1431,8 +1431,8 @@ export function PdfEditorStudio({
                   aria-pressed={tool === 'underline'}
                   className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[11.5px] font-medium transition-colors whitespace-nowrap ${
                     tool === 'underline'
-                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <Underline className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1451,8 +1451,8 @@ export function PdfEditorStudio({
                   aria-pressed={tool === 'shape'}
                   className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[11.5px] font-medium transition-colors whitespace-nowrap ${
                     tool === 'shape'
-                      ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                      : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                      ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                      : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                   }`}
                 >
                   <Square className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1473,8 +1473,8 @@ export function PdfEditorStudio({
                     aria-pressed={pageActionPanel === 'move'}
                     className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[12.5px] font-medium transition-colors whitespace-nowrap disabled:opacity-45 ${
                       pageActionPanel === 'move'
-                        ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
                     <MoveVertical className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1486,7 +1486,7 @@ export function PdfEditorStudio({
                     data-testid="editor-page-delete"
                     disabled={pageBusy || activeFile.pageCount <= 1}
                     onClick={() => handlePageMutate({ kind: 'delete' })}
-                    className="flex items-center gap-1.5 px-2 py-2.5 rounded-md border border-slate-200 bg-white text-slate-700 hover:border-red-300 hover:bg-red-50 hover:text-[#C83228] disabled:opacity-45 text-[12.5px] font-medium transition-colors whitespace-nowrap"
+                    className="flex items-center gap-1.5 px-2 py-2.5 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:border-red-300 hover:bg-red-50 dark:hover:bg-red-950/50 hover:text-[#C83228] dark:hover:text-red-400 disabled:opacity-45 text-[12.5px] font-medium transition-colors whitespace-nowrap"
                   >
                     <Trash2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span className="truncate">{t(locale, 'toolPageDelete')}</span>
@@ -1497,7 +1497,7 @@ export function PdfEditorStudio({
                     data-testid="editor-page-rotate-left"
                     disabled={pageBusy}
                     onClick={() => handlePageMutate({ kind: 'rotate-left' })}
-                    className="flex items-center gap-1.5 px-2 py-2.5 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-45 text-[12.5px] font-medium transition-colors whitespace-nowrap"
+                    className="flex items-center gap-1.5 px-2 py-2.5 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-45 text-[12.5px] font-medium transition-colors whitespace-nowrap"
                   >
                     <RotateCcw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span className="truncate">{t(locale, 'toolPageRotateLeft')}</span>
@@ -1508,7 +1508,7 @@ export function PdfEditorStudio({
                     data-testid="editor-page-rotate-right"
                     disabled={pageBusy}
                     onClick={() => handlePageMutate({ kind: 'rotate-right' })}
-                    className="flex items-center gap-1.5 px-2 py-2.5 rounded-md border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-45 text-[12.5px] font-medium transition-colors whitespace-nowrap"
+                    className="flex items-center gap-1.5 px-2 py-2.5 rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-45 text-[12.5px] font-medium transition-colors whitespace-nowrap"
                   >
                     <RotateCw className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span className="truncate">{t(locale, 'toolPageRotateRight')}</span>
@@ -1525,8 +1525,8 @@ export function PdfEditorStudio({
                     aria-pressed={pageActionPanel === 'append'}
                     className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[12.5px] font-medium transition-colors whitespace-nowrap disabled:opacity-45 ${
                       pageActionPanel === 'append'
-                        ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
                     <FilePlus2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1544,8 +1544,8 @@ export function PdfEditorStudio({
                     aria-pressed={tool === 'crop'}
                     className={`flex items-center gap-1.5 px-2 py-2.5 rounded-md border text-[12.5px] font-medium transition-colors whitespace-nowrap disabled:opacity-45 ${
                       tool === 'crop'
-                        ? 'border-[#C83228] bg-[#FDF2F2] text-[#C83228]'
-                        : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                        ? 'border-[#C83228] bg-[#FDF2F2] dark:bg-red-950/35 text-[#C83228] dark:text-red-400'
+                        : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
                     }`}
                   >
                     <Crop className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -1557,11 +1557,11 @@ export function PdfEditorStudio({
                 {pageActionPanel === 'move' && (
                   <div
                     data-testid="page-move-panel"
-                    className="pt-2.5 border-t border-slate-200 space-y-2"
+                    className="pt-2.5 border-t border-slate-200 dark:border-slate-800 space-y-2"
                   >
                     <label
                       htmlFor="page-move-target-select"
-                      className="block text-[12px] font-medium text-slate-700"
+                      className="block text-[12px] font-medium text-slate-700 dark:text-slate-300"
                     >
                       {t(locale, 'pageMoveTarget', { current: pageNumber })}
                     </label>
@@ -1569,7 +1569,7 @@ export function PdfEditorStudio({
                       id="page-move-target-select"
                       value={moveTargetPage}
                       onChange={(e) => setMoveTargetPage(Number(e.target.value))}
-                      className="w-full px-2.5 py-1.5 text-[13px] font-mono rounded border border-slate-300 bg-white text-slate-900 focus:border-[#C83228] focus:outline-none"
+                      className="w-full px-2.5 py-1.5 text-[13px] font-mono rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:border-[#C83228] focus:outline-none"
                     >
                       {Array.from({ length: activeFile.pageCount }, (_, i) => i + 1).map(
                         (pos) => (
@@ -1600,7 +1600,7 @@ export function PdfEditorStudio({
                 {pageActionPanel === 'append' && (
                   <div
                     data-testid="page-append-panel"
-                    className="pt-2.5 border-t border-slate-200 space-y-2.5"
+                    className="pt-2.5 border-t border-slate-200 dark:border-slate-800 space-y-2.5"
                   >
                     <button
                       type="button"
@@ -1613,10 +1613,10 @@ export function PdfEditorStudio({
                     </button>
 
                     {files.filter((f) => f.id !== activeFile.id).length > 0 && (
-                      <div className="pt-2 border-t border-slate-200 space-y-2">
+                      <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
                         <label
                           htmlFor="page-append-source-select"
-                          className="block text-[12px] font-medium text-slate-700"
+                          className="block text-[12px] font-medium text-slate-700 dark:text-slate-300"
                         >
                           {t(locale, 'pageAppendFromLib')}
                         </label>
@@ -1624,7 +1624,7 @@ export function PdfEditorStudio({
                           id="page-append-source-select"
                           value={appendSourceFileId}
                           onChange={(e) => setAppendSourceFileId(e.target.value)}
-                          className="w-full px-2.5 py-1.5 text-[12.5px] rounded border border-slate-300 bg-white text-slate-900 focus:border-[#C83228] focus:outline-none"
+                          className="w-full px-2.5 py-1.5 text-[12.5px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:border-[#C83228] focus:outline-none"
                         >
                           {files
                             .filter((f) => f.id !== activeFile.id)
@@ -1639,7 +1639,7 @@ export function PdfEditorStudio({
                           data-testid="page-append-lib-btn"
                           disabled={pageBusy || !appendSourceFileId}
                           onClick={() => handlePageAppend(appendSourceFileId)}
-                          className="w-full px-3 py-1.5 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-100 disabled:opacity-45 text-slate-800 text-[12.5px] font-medium whitespace-nowrap"
+                          className="w-full px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-45 text-slate-800 dark:text-slate-200 text-[12.5px] font-medium whitespace-nowrap"
                         >
                           {t(locale, 'pageAppendApply')}
                         </button>
@@ -1652,9 +1652,9 @@ export function PdfEditorStudio({
                 {tool === 'crop' && (
                   <div
                     data-testid="page-crop-panel"
-                    className="pt-2.5 border-t border-slate-200 space-y-2"
+                    className="pt-2.5 border-t border-slate-200 dark:border-slate-800 space-y-2"
                   >
-                    <p className="text-[12px] text-slate-600 leading-snug">
+                    <p className="text-[12px] text-slate-600 dark:text-slate-400 leading-snug">
                       {t(locale, 'pageCropHint')}
                     </p>
                     {pendingCropRect && (
@@ -1671,7 +1671,7 @@ export function PdfEditorStudio({
                         <button
                           type="button"
                           onClick={() => setPendingCropRect(null)}
-                          className="px-2.5 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-[12.5px] font-medium whitespace-nowrap"
+                          className="px-2.5 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-[12.5px] font-medium whitespace-nowrap"
                         >
                           {t(locale, 'pageCropClear')}
                         </button>
@@ -1684,20 +1684,20 @@ export function PdfEditorStudio({
 
             {/* Contextual sub-options for Image / Form Field / Shape */}
             {tool === 'image' && (
-              <div className="pt-2 border-t border-slate-200 space-y-2">
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
                 <button
                   type="button"
                   onClick={() => imageInputRef.current?.click()}
-                  className="w-full px-3 py-2 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-100 text-[12.5px] font-medium text-slate-800 whitespace-nowrap"
+                  className="w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-[12.5px] font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap"
                 >
                   {t(locale, 'editorUploadImageBtn')}
                 </button>
                 {pendingImage ? (
-                  <p className="text-[12px] text-emerald-700 leading-snug">
+                  <p className="text-[12px] text-emerald-700 dark:text-emerald-400 leading-snug">
                     {t(locale, 'editorImageReady')}
                   </p>
                 ) : (
-                  <p className="text-[11.5px] text-slate-500 leading-snug">
+                  <p className="text-[11.5px] text-slate-500 dark:text-slate-400 leading-snug">
                     {t(locale, 'editorImagePasteHint')}
                   </p>
                 )}
@@ -1705,16 +1705,16 @@ export function PdfEditorStudio({
             )}
 
             {tool === 'signature' && (
-              <div className="pt-2 border-t border-slate-200 space-y-2">
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
                 <button
                   type="button"
                   onClick={() => setSignatureModalOpen(true)}
-                  className="w-full px-3 py-2 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-100 text-[12.5px] font-medium text-slate-800 whitespace-nowrap"
+                  className="w-full px-3 py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-[12.5px] font-medium text-slate-800 dark:text-slate-200 whitespace-nowrap"
                 >
                   {t(locale, 'signaturePadTitle')}
                 </button>
                 {pendingSignatureUrl && (
-                  <p className="text-[12px] text-emerald-700 leading-snug">
+                  <p className="text-[12px] text-emerald-700 dark:text-emerald-400 leading-snug">
                     {t(locale, 'signatureReadyHint')}
                   </p>
                 )}
@@ -1722,8 +1722,8 @@ export function PdfEditorStudio({
             )}
 
             {isFormToolActive && (
-              <div className="pt-2 border-t border-slate-200 space-y-1.5">
-                <p className="text-[12px] font-medium text-slate-500">
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+                <p className="text-[12px] font-medium text-slate-500 dark:text-slate-400">
                   {t(locale, 'toolFormField')}
                 </p>
                 <div className="grid grid-cols-1 gap-1.5">
@@ -1743,8 +1743,8 @@ export function PdfEditorStudio({
                       }}
                       className={`text-left px-2.5 py-1.5 rounded text-[12.5px] font-medium transition-colors ${
                         tool === kind
-                          ? 'bg-slate-900 text-white'
-                          : 'bg-slate-100 text-slate-700 hover:bg-slate-200/80'
+                          ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
+                          : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700'
                       }`}
                     >
                       {label}
@@ -1755,14 +1755,14 @@ export function PdfEditorStudio({
             )}
 
             {tool === 'shape' && (
-              <div className="pt-2 border-t border-slate-200 flex items-center gap-1.5">
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-800 flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setShapeKind('rect')}
                   className={`flex-1 py-1.5 px-2 rounded text-[12px] font-medium ${
                     shapeKind === 'rect'
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-slate-100 text-slate-700'
+                      ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   {t(locale, 'shapeRect')}
@@ -1772,8 +1772,8 @@ export function PdfEditorStudio({
                   onClick={() => setShapeKind('ellipse')}
                   className={`flex-1 py-1.5 px-2 rounded text-[12px] font-medium ${
                     shapeKind === 'ellipse'
-                      ? 'bg-slate-900 text-white'
-                      : 'bg-slate-100 text-slate-700'
+                      ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                   }`}
                 >
                   {t(locale, 'shapeEllipse')}
@@ -1789,8 +1789,8 @@ export function PdfEditorStudio({
               tool === 'insert-caret' ||
               tool === 'strikeout' ||
               tool === 'underline') && (
-              <div className="pt-2 border-t border-slate-200 space-y-2">
-                <p className="text-[12px] font-medium text-slate-500">
+              <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2">
+                <p className="text-[12px] font-medium text-slate-500 dark:text-slate-400">
                   {t(locale, 'editorColor')}
                 </p>
                 <div className="flex items-center gap-2">
@@ -1805,7 +1805,7 @@ export function PdfEditorStudio({
                         className={`w-6 h-6 rounded-full border transition-transform ${
                           activeColor === hex
                             ? 'ring-2 ring-offset-2 ring-[#C83228] scale-105 border-white'
-                            : 'border-slate-300'
+                            : 'border-slate-300 dark:border-slate-700'
                         }`}
                       />
                     )
@@ -1815,7 +1815,7 @@ export function PdfEditorStudio({
             )}
 
             {tool !== 'crop' && (
-              <p className="text-[12px] text-slate-500 pt-2 border-t border-slate-200 leading-snug">
+              <p className="text-[12px] text-slate-500 dark:text-slate-400 pt-2 border-t border-slate-200 dark:border-slate-800 leading-snug">
                 {tool === 'select'
                   ? t(locale, 'editorHintSelect')
                   : t(locale, 'editorHintClick')}
@@ -1827,18 +1827,18 @@ export function PdfEditorStudio({
         {/* Center: Interactive PDF Canvas Surface */}
         <section className="xl:col-span-6 space-y-3">
           {/* Canvas toolbar */}
-          <div className="bg-white border border-slate-200 rounded-lg px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setPageNumber((p) => Math.max(1, p - 1))}
                 disabled={pageNumber <= 1}
                 aria-label={t(locale, 'viewerPrevPage')}
-                className="p-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-35"
+                className="p-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-35"
               >
                 <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
-              <span className="text-[12.5px] font-mono tabular-nums text-slate-700 px-1.5">
+              <span className="text-[12.5px] font-mono tabular-nums text-slate-700 dark:text-slate-300 px-1.5">
                 {t(locale, 'viewerPageOf', {
                   current: pageNumber,
                   total: activeFile.pageCount,
@@ -1851,7 +1851,7 @@ export function PdfEditorStudio({
                 }
                 disabled={pageNumber >= activeFile.pageCount}
                 aria-label={t(locale, 'viewerNextPage')}
-                className="p-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 disabled:opacity-35"
+                className="p-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 disabled:opacity-35"
               >
                 <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -1864,11 +1864,11 @@ export function PdfEditorStudio({
                   setZoom((z) => Math.max(0.65, Number((z - 0.15).toFixed(2))))
                 }
                 aria-label={t(locale, 'viewerZoomOut')}
-                className="p-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700"
+                className="p-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
               >
                 <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
-              <span className="text-[12px] font-mono tabular-nums text-slate-600 w-10 text-center">
+              <span className="text-[12px] font-mono tabular-nums text-slate-600 dark:text-slate-400 w-10 text-center">
                 {Math.round(zoom * 100)}%
               </span>
               <button
@@ -1877,7 +1877,7 @@ export function PdfEditorStudio({
                   setZoom((z) => Math.min(1.6, Number((z + 0.15).toFixed(2))))
                 }
                 aria-label={t(locale, 'viewerZoomIn')}
-                className="p-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700"
+                className="p-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300"
               >
                 <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -1891,7 +1891,7 @@ export function PdfEditorStudio({
                 disabled={annotations.length === 0}
                 aria-label={t(locale, 'editorUndo')}
                 title={t(locale, 'editorUndo')}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-35 text-[12px] font-medium text-slate-700 whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-35 text-[12px] font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap"
               >
                 <Undo2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{t(locale, 'editorUndo')}</span>
@@ -1904,7 +1904,7 @@ export function PdfEditorStudio({
                 disabled={redoStack.length === 0}
                 aria-label={t(locale, 'editorRedo')}
                 title={t(locale, 'editorRedo')}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-35 text-[12px] font-medium text-slate-700 whitespace-nowrap"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-35 text-[12px] font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap"
               >
                 <Redo2 className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{t(locale, 'editorRedo')}</span>
@@ -1919,7 +1919,7 @@ export function PdfEditorStudio({
                   setSelectedId(null);
                 }}
                 disabled={pageAnnotations.length === 0}
-                className="px-2.5 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-35 text-[12px] font-medium text-slate-700 whitespace-nowrap"
+                className="px-2.5 py-1.5 rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-35 text-[12px] font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap"
               >
                 {t(locale, 'editorClearPage')}
               </button>
@@ -1927,9 +1927,9 @@ export function PdfEditorStudio({
           </div>
 
           {/* Interactive stage */}
-          <div className="bg-[#EAECEF] border border-slate-200 rounded-lg p-5 overflow-auto min-h-[600px] flex justify-center items-start">
+          <div className="bg-[#EAECEF] dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-5 overflow-auto min-h-[600px] flex justify-center items-start">
             <div
-              className="relative bg-white shadow-md border border-slate-300 select-none"
+              className="relative bg-white shadow-md border border-slate-300 dark:border-slate-700 select-none"
               style={{ width: `${canvasBox.width}px`, height: `${canvasBox.height}px` }}
             >
               <canvas
@@ -2082,7 +2082,7 @@ export function PdfEditorStudio({
                         } ${
                           isSel
                             ? 'ring-2 ring-[#C83228]'
-                            : 'border border-dashed border-slate-300'
+                            : 'border border-dashed border-slate-300 dark:border-slate-700'
                         }`}
                       >
                         {isSel && isSelectMode && (
@@ -2273,7 +2273,7 @@ export function PdfEditorStudio({
                             color: ann.color ?? '#C83228',
                             fontSize: `${Math.round((ann.fontSize ?? 12) * zoom)}px`,
                           }}
-                          className="w-full bg-transparent font-semibold leading-snug focus:outline-none placeholder:text-slate-400 cursor-text"
+                          className="w-full bg-transparent font-semibold leading-snug focus:outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500 cursor-text"
                         />
                       </div>
                     );
@@ -2298,7 +2298,7 @@ export function PdfEditorStudio({
                         }}
                         className={`absolute group ${
                           isSel
-                            ? 'ring-2 ring-[#C83228] bg-white/90 rounded-[2px] z-20'
+                            ? 'ring-2 ring-[#C83228] bg-white/90 dark:bg-slate-900/90 rounded-[2px] z-20'
                             : 'hover:ring-1 hover:ring-slate-400 bg-white/40 z-10'
                         }`}
                       >
@@ -2358,7 +2358,7 @@ export function PdfEditorStudio({
                             fontSize: `${Math.round((ann.fontSize ?? 14) * zoom)}px`,
                             fontWeight: ann.bold ? 700 : 400,
                           }}
-                          className="block w-full bg-transparent px-1.5 py-0.5 leading-snug resize-none overflow-hidden focus:outline-none placeholder:text-slate-400 cursor-text"
+                          className="block w-full bg-transparent px-1.5 py-0.5 leading-snug resize-none overflow-hidden focus:outline-none placeholder:text-slate-400 dark:placeholder:text-slate-500 cursor-text"
                         />
                       </div>
                     );
@@ -2384,7 +2384,7 @@ export function PdfEditorStudio({
                           onMouseDown={startDrag}
                           className="h-4 bg-amber-300/80 border-b border-amber-400/80 px-1 flex items-center justify-between cursor-move shrink-0 select-none"
                         >
-                          <Move className="w-2.5 h-2.5 text-amber-900" aria-hidden="true" />
+                          <Move className="w-2.5 h-2.5 text-amber-900 dark:text-amber-200" aria-hidden="true" />
                           {isSel && (
                             <button
                               type="button"
@@ -2394,7 +2394,7 @@ export function PdfEditorStudio({
                                 removeAnnotation(ann.id);
                               }}
                               aria-label={t(locale, 'editorDeleteItem')}
-                              className="text-amber-950 hover:text-[#C83228]"
+                              className="text-amber-950 hover:text-[#C83228] dark:hover:text-red-400"
                             >
                               <X className="w-2.5 h-2.5" aria-hidden="true" />
                             </button>
@@ -2577,7 +2577,7 @@ export function PdfEditorStudio({
                               setEditingId(null);
                             }
                           }}
-                          className="w-full h-full bg-transparent px-2 text-[11.5px] font-mono text-slate-800 placeholder:text-slate-500 focus:outline-none cursor-text"
+                          className="w-full h-full bg-transparent px-2 text-[11.5px] font-mono text-slate-800 dark:text-slate-200 placeholder:text-slate-500 focus:outline-none cursor-text"
                         />
                       </div>
                     );
@@ -2651,7 +2651,7 @@ export function PdfEditorStudio({
                     }}
                     className={`absolute pointer-events-none z-30 ${
                       tool === 'whiteout'
-                        ? 'bg-white border border-dashed border-[#C83228]'
+                        ? 'bg-white dark:bg-slate-900 border border-dashed border-[#C83228]'
                         : tool === 'highlight'
                         ? 'bg-yellow-300/45 border border-amber-400'
                         : tool === 'strikeout'
@@ -2676,15 +2676,15 @@ export function PdfEditorStudio({
         </section>
 
         {/* Right Column: Selected Element Inspector */}
-        <aside className="xl:col-span-3 bg-white border border-slate-200 rounded-lg overflow-hidden">
-          <div className="px-4 py-3.5 border-b border-slate-200 space-y-0.5">
-            <h2 className="text-[14.5px] font-semibold text-slate-900">
+        <aside className="xl:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+          <div className="px-4 py-3.5 border-b border-slate-200 dark:border-slate-800 space-y-0.5">
+            <h2 className="text-[14.5px] font-semibold text-slate-900 dark:text-slate-100">
               {t(locale, 'editorInspectorTitle')}
             </h2>
             {annotations.length > 0 && (
               <p
                 data-testid="editor-pending-count"
-                className="text-[12px] font-mono tabular-nums text-[#C83228]"
+                className="text-[12px] font-mono tabular-nums text-[#C83228] dark:text-red-400"
               >
                 {t(locale, 'editorPendingCount', { count: annotations.length })}
               </p>
@@ -2693,7 +2693,7 @@ export function PdfEditorStudio({
 
           <div className="p-4 space-y-4">
             {!selectedAnnotation ? (
-              <p className="text-[13px] text-slate-500 leading-relaxed">
+              <p className="text-[13px] text-slate-500 dark:text-slate-400 leading-relaxed">
                 {t(locale, 'editorNoSelection')}
               </p>
             ) : (
@@ -2705,7 +2705,7 @@ export function PdfEditorStudio({
                     <div>
                       <label
                         htmlFor="inspector-text"
-                        className="block text-[12px] font-medium text-slate-700 mb-1"
+                        className="block text-[12px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                       >
                         {t(locale, 'editorTextValue')}
                       </label>
@@ -2718,7 +2718,7 @@ export function PdfEditorStudio({
                             text: e.target.value,
                           })
                         }
-                        className="w-full px-2.5 py-1.5 text-[13px] rounded border border-slate-300 bg-white text-slate-900 focus:border-[#C83228] focus:outline-none"
+                        className="w-full px-2.5 py-1.5 text-[13px] rounded border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:border-[#C83228] focus:outline-none"
                       />
                     </div>
 
@@ -2730,7 +2730,7 @@ export function PdfEditorStudio({
                             <div>
                               <label
                                 htmlFor="inspector-fontsize"
-                                className="block text-[12px] font-medium text-slate-700 mb-1"
+                                className="block text-[12px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                               >
                                 {t(locale, 'editorFontSize')}
                               </label>
@@ -2745,11 +2745,11 @@ export function PdfEditorStudio({
                                     fontSize: Math.max(8, Number(e.target.value) || 14),
                                   })
                                 }
-                                className="w-full px-2.5 py-1.5 text-[13px] font-mono tabular-nums rounded border border-slate-300"
+                                className="w-full px-2.5 py-1.5 text-[13px] font-mono tabular-nums rounded border border-slate-300 dark:border-slate-700"
                               />
                             </div>
                             <div className="flex items-end">
-                              <label className="inline-flex items-center gap-2 text-[13px] text-slate-700 pb-2 cursor-pointer">
+                              <label className="inline-flex items-center gap-2 text-[13px] text-slate-700 dark:text-slate-300 pb-2 cursor-pointer">
                                 <input
                                   type="checkbox"
                                   checked={!!selectedAnnotation.bold}
@@ -2767,7 +2767,7 @@ export function PdfEditorStudio({
                         )}
 
                         <div>
-                          <p className="text-[12px] font-medium text-slate-700 mb-1.5">
+                          <p className="text-[12px] font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                             {t(locale, 'editorColor')}
                           </p>
                           <div className="flex items-center gap-2">
@@ -2783,7 +2783,7 @@ export function PdfEditorStudio({
                                 className={`w-6 h-6 rounded-full border ${
                                   selectedAnnotation.color === hex
                                     ? 'ring-2 ring-offset-1 ring-[#C83228] border-white'
-                                    : 'border-slate-300'
+                                    : 'border-slate-300 dark:border-slate-700'
                                 }`}
                               />
                             ))}
@@ -2799,7 +2799,7 @@ export function PdfEditorStudio({
                     <div>
                       <label
                         htmlFor="inspector-link-label"
-                        className="block text-[12px] font-medium text-slate-700 mb-1"
+                        className="block text-[12px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                       >
                         {t(locale, 'editorLinkLabel')}
                       </label>
@@ -2812,13 +2812,13 @@ export function PdfEditorStudio({
                             text: e.target.value,
                           })
                         }
-                        className="w-full px-2.5 py-1.5 text-[13px] rounded border border-slate-300"
+                        className="w-full px-2.5 py-1.5 text-[13px] rounded border border-slate-300 dark:border-slate-700"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="inspector-link-url"
-                        className="block text-[12px] font-medium text-slate-700 mb-1"
+                        className="block text-[12px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                       >
                         {t(locale, 'editorLinkUrl')}
                       </label>
@@ -2831,7 +2831,7 @@ export function PdfEditorStudio({
                             url: e.target.value,
                           })
                         }
-                        className="w-full px-2.5 py-1.5 text-[13px] font-mono rounded border border-slate-300"
+                        className="w-full px-2.5 py-1.5 text-[13px] font-mono rounded border border-slate-300 dark:border-slate-700"
                       />
                     </div>
                   </div>
@@ -2844,7 +2844,7 @@ export function PdfEditorStudio({
                     <div>
                       <label
                         htmlFor="inspector-field-name"
-                        className="block text-[12px] font-medium text-slate-700 mb-1"
+                        className="block text-[12px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                       >
                         {t(locale, 'editorFieldName')}
                       </label>
@@ -2857,7 +2857,7 @@ export function PdfEditorStudio({
                             fieldName: e.target.value,
                           })
                         }
-                        className="w-full px-2.5 py-1.5 text-[13px] font-mono rounded border border-slate-300"
+                        className="w-full px-2.5 py-1.5 text-[13px] font-mono rounded border border-slate-300 dark:border-slate-700"
                       />
                     </div>
 
@@ -2865,7 +2865,7 @@ export function PdfEditorStudio({
                       <div>
                         <label
                           htmlFor="inspector-field-default"
-                          className="block text-[12px] font-medium text-slate-700 mb-1"
+                          className="block text-[12px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                         >
                           {t(locale, 'editorFieldDefault')}
                         </label>
@@ -2878,13 +2878,13 @@ export function PdfEditorStudio({
                               text: e.target.value,
                             })
                           }
-                          className="w-full px-2.5 py-1.5 text-[13px] rounded border border-slate-300"
+                          className="w-full px-2.5 py-1.5 text-[13px] rounded border border-slate-300 dark:border-slate-700"
                         />
                       </div>
                     )}
 
                     {selectedAnnotation.type === 'form-checkbox' && (
-                      <label className="inline-flex items-center gap-2 text-[13px] text-slate-700 cursor-pointer">
+                      <label className="inline-flex items-center gap-2 text-[13px] text-slate-700 dark:text-slate-300 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={!!selectedAnnotation.checked}
@@ -2903,7 +2903,7 @@ export function PdfEditorStudio({
                       <div>
                         <label
                           htmlFor="inspector-dropdown-opts"
-                          className="block text-[12px] font-medium text-slate-700 mb-1"
+                          className="block text-[12px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                         >
                           {t(locale, 'editorDropdownOptions')}
                         </label>
@@ -2919,7 +2919,7 @@ export function PdfEditorStudio({
                                 .filter(Boolean),
                             })
                           }
-                          className="w-full px-2.5 py-1.5 text-[12.5px] rounded border border-slate-300"
+                          className="w-full px-2.5 py-1.5 text-[12.5px] rounded border border-slate-300 dark:border-slate-700"
                         />
                       </div>
                     )}
@@ -2934,10 +2934,10 @@ export function PdfEditorStudio({
                     <div>
                       <label
                         htmlFor="inspector-stroke"
-                        className="flex items-center justify-between text-[12px] font-medium text-slate-700 mb-1"
+                        className="flex items-center justify-between text-[12px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                       >
                         <span>{t(locale, 'editorStrokeWidth')}</span>
-                        <span className="font-mono tabular-nums text-slate-500">
+                        <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
                           {selectedAnnotation.strokeWidth ?? strokeWidth}px
                         </span>
                       </label>
@@ -2957,7 +2957,7 @@ export function PdfEditorStudio({
                       />
                     </div>
                     <div>
-                      <p className="text-[12px] font-medium text-slate-700 mb-1.5">
+                      <p className="text-[12px] font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                         {t(locale, 'editorColor')}
                       </p>
                       <div className="flex items-center gap-2">
@@ -2973,7 +2973,7 @@ export function PdfEditorStudio({
                             className={`w-6 h-6 rounded-full border ${
                               selectedAnnotation.color === hex
                                 ? 'ring-2 ring-offset-1 ring-[#C83228] border-white'
-                                : 'border-slate-300'
+                                : 'border-slate-300 dark:border-slate-700'
                             }`}
                           />
                         ))}
@@ -2987,10 +2987,10 @@ export function PdfEditorStudio({
                     <div>
                       <label
                         htmlFor="inspector-img-width"
-                        className="flex items-center justify-between text-[12px] font-medium text-slate-700 mb-1"
+                        className="flex items-center justify-between text-[12px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                       >
                         <span>{t(locale, 'editorImageWidth')}</span>
-                        <span className="font-mono tabular-nums text-slate-500">
+                        <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
                           {Math.round(selectedAnnotation.width * 100)}%
                         </span>
                       </label>
@@ -3038,10 +3038,10 @@ export function PdfEditorStudio({
                     <div>
                       <label
                         htmlFor="inspector-img-height"
-                        className="flex items-center justify-between text-[12px] font-medium text-slate-700 mb-1"
+                        className="flex items-center justify-between text-[12px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                       >
                         <span>{t(locale, 'editorImageHeight')}</span>
-                        <span className="font-mono tabular-nums text-slate-500">
+                        <span className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
                           {Math.round(selectedAnnotation.height * 100)}%
                         </span>
                       </label>
@@ -3086,7 +3086,7 @@ export function PdfEditorStudio({
                       />
                     </div>
 
-                    <label className="inline-flex items-center gap-2 text-[12.5px] text-slate-700 cursor-pointer">
+                    <label className="inline-flex items-center gap-2 text-[12.5px] text-slate-700 dark:text-slate-300 cursor-pointer">
                       <input
                         type="checkbox"
                         checked={keepAspect}
@@ -3118,7 +3118,7 @@ export function PdfEditorStudio({
                           });
                           updateAnnotation(selectedAnnotation.id, placement);
                         }}
-                        className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-800 text-[12.5px] font-medium whitespace-nowrap"
+                        className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 text-[12.5px] font-medium whitespace-nowrap"
                       >
                         <Maximize2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                         <span>{t(locale, 'editorImageFitWhiteout')}</span>
@@ -3127,11 +3127,11 @@ export function PdfEditorStudio({
                   </div>
                 )}
 
-                <div className="pt-3 border-t border-slate-200">
+                <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
                   <button
                     type="button"
                     onClick={() => removeAnnotation(selectedAnnotation.id)}
-                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border border-red-200 bg-red-50 hover:bg-red-100 text-[#C83228] text-[13px] font-medium whitespace-nowrap"
+                    className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 hover:bg-red-100 dark:hover:bg-red-950/70 text-[#C83228] dark:text-red-400 text-[13px] font-medium whitespace-nowrap"
                   >
                     <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{t(locale, 'editorDeleteItem')}</span>

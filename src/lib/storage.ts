@@ -7,6 +7,9 @@ const STORE_FILES = 'files';
 const STORE_FOLDERS = 'folders';
 const STORE_META = 'meta';
 const LOCALE_STORAGE_KEY = 'pdfcraft_locale';
+const THEME_STORAGE_KEY = 'pdfcraft_theme';
+
+export type ThemeMode = 'light' | 'dark';
 
 export const SYSTEM_FOLDERS: PdfFolder[] = [
   { id: 'general', name: 'General', isSystem: true, createdAt: 1 },
@@ -30,6 +33,26 @@ export function loadSavedLocale(): Locale {
 export function saveLocale(locale: Locale): void {
   try {
     window.localStorage.setItem(LOCALE_STORAGE_KEY, locale);
+  } catch {
+    // Ignore storage restriction
+  }
+}
+
+export function loadSavedTheme(): ThemeMode {
+  try {
+    const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
+    if (raw === 'dark' || raw === 'light') {
+      return raw;
+    }
+  } catch {
+    // Ignore storage restriction
+  }
+  return 'light';
+}
+
+export function saveTheme(theme: ThemeMode): void {
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {
     // Ignore storage restriction
   }

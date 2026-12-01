@@ -27,11 +27,13 @@ import {
   downloadPdfFile,
   loadInitialWorkspace,
   loadSavedLocale,
+  loadSavedTheme,
   persistFile,
   persistFolder,
   removePersistedFile,
   removePersistedFolder,
   saveLocale,
+  saveTheme,
 } from './lib/storage';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
@@ -49,6 +51,7 @@ import { AboutModal } from './components/AboutModal';
 
 export default function App() {
   const [locale, setLocale] = useState<Locale>(() => loadSavedLocale());
+  const [darkMode, setDarkMode] = useState<boolean>(() => loadSavedTheme() === 'dark');
   const [activeView, setActiveView] = useState<WorkspaceView>('dashboard');
   const [activeFolder, setActiveFolder] = useState<string>('all');
   const [files, setFiles] = useState<ManagedPdfFile[]>([]);
@@ -85,6 +88,11 @@ export default function App() {
     document.documentElement.lang = getHtmlLang(locale);
     saveLocale(locale);
   }, [locale]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', darkMode);
+    saveTheme(darkMode ? 'dark' : 'light');
+  }, [darkMode]);
 
   useEffect(() => {
     let active = true;
@@ -457,7 +465,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex bg-[#F8F9FA] text-slate-900">
+    <div className="min-h-screen flex bg-[#F8F9FA] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-150">
       <input
         ref={fileInputRef}
         type="file"
@@ -476,6 +484,8 @@ export default function App() {
       <Sidebar
         locale={locale}
         onChangeLocale={setLocale}
+        darkMode={darkMode}
+        onChangeDarkMode={setDarkMode}
         activeView={activeView}
         onSelectView={setActiveView}
         folders={folders}
@@ -491,6 +501,8 @@ export default function App() {
       <div className="flex-1 min-w-0 flex flex-col">
         <TopBar
           locale={locale}
+          darkMode={darkMode}
+          onToggleDarkMode={() => setDarkMode((prev) => !prev)}
           activeView={activeView}
           activeFolder={activeFolder}
           folders={folders}
@@ -517,19 +529,19 @@ export default function App() {
               data-testid="operation-notice"
               className={`rounded-md border px-4 py-2.5 flex items-center justify-between gap-3 text-[13.5px] ${
                 notice.tone === 'success'
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                  ? 'border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200'
                   : notice.tone === 'error'
-                  ? 'border-red-200 bg-red-50 text-red-900'
-                  : 'border-slate-200 bg-white text-slate-800'
+                  ? 'border-red-200 dark:border-red-800/70 bg-red-50 dark:bg-red-950/60 text-red-900 dark:text-red-200'
+                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200'
               }`}
             >
               <span className="flex items-center gap-2 min-w-0">
                 {notice.tone === 'success' ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" aria-hidden="true" />
                 ) : notice.tone === 'error' ? (
-                  <AlertCircle className="w-4 h-4 text-[#C83228] shrink-0" aria-hidden="true" />
+                  <AlertCircle className="w-4 h-4 text-[#C83228] dark:text-red-400 shrink-0" aria-hidden="true" />
                 ) : (
-                  <Info className="w-4 h-4 text-slate-600 shrink-0" aria-hidden="true" />
+                  <Info className="w-4 h-4 text-slate-600 dark:text-slate-400 shrink-0" aria-hidden="true" />
                 )}
                 <span className="truncate">{notice.message}</span>
               </span>
@@ -537,7 +549,7 @@ export default function App() {
                 type="button"
                 onClick={() => setNotice(null)}
                 aria-label={t(locale, 'dismissNotice')}
-                className="p-1 rounded hover:bg-black/5 shrink-0"
+                className="p-1 rounded hover:bg-black/5 dark:hover:bg-white/10 shrink-0"
               >
                 <X className="w-3.5 h-3.5" aria-hidden="true" />
               </button>
@@ -547,7 +559,7 @@ export default function App() {
 
         <main className="flex-1 min-w-0">
           {loading ? (
-            <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center text-[14px] text-slate-500">
+            <div className="max-w-[1220px] mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center text-[14px] text-slate-500 dark:text-slate-400">
               {t(locale, 'loadingWorkspace')}
             </div>
           ) : activeView === 'dashboard' ? (
@@ -680,6 +692,8 @@ export default function App() {
           ) : (
             <PdfViewer
               locale={locale}
+              darkMode={darkMode}
+              onToggleDarkMode={() => setDarkMode((prev) => !prev)}
               files={files}
               folders={folders}
               activeFileId={activeFile?.id ?? null}
@@ -703,18 +717,18 @@ export default function App() {
 
         <footer
           data-testid="app-footer-watermark"
-          className="mt-auto border-t border-slate-200 bg-white/90 px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-slate-500"
+          className="mt-auto border-t border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90 px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-2 text-[12px] text-slate-500 dark:text-slate-400"
         >
-          <span className="font-mono text-[11.5px] text-slate-400">
+          <span className="font-mono text-[11.5px] text-slate-400 dark:text-slate-500">
             PDFCraft Studio · v1.5.0
           </span>
-          <span className="font-medium tracking-wide text-slate-500/90 select-none">
+          <span className="font-medium tracking-wide text-slate-500/90 dark:text-slate-400 select-none">
             {t(locale, 'footerWatermark')}
           </span>
           <button
             type="button"
             onClick={() => setAboutOpen(true)}
-            className="text-slate-600 hover:text-[#C83228] font-medium transition-colors whitespace-nowrap"
+            className="text-slate-600 dark:text-slate-300 hover:text-[#C83228] dark:hover:text-red-400 font-medium transition-colors whitespace-nowrap"
           >
             {t(locale, 'aboutBtn')}
           </button>

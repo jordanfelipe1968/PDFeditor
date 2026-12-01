@@ -220,27 +220,27 @@ export function OcrStudio({
       />
 
       <div className="space-y-1">
-        <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-slate-900">
+        <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-slate-900 dark:text-slate-100">
           {t(locale, 'ocrTitle')}
         </h1>
-        <p className="text-[14.5px] text-slate-600 max-w-2xl">
+        <p className="text-[14.5px] text-slate-600 dark:text-slate-400 max-w-2xl">
           {t(locale, 'ocrLead')}
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left: OCR Configuration */}
-        <section className="lg:col-span-5 bg-white border border-slate-200 rounded-lg p-5 space-y-5">
+        <section className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-5">
           {/* Source mode switcher */}
-          <div className="grid grid-cols-2 gap-1 p-1 rounded-md bg-slate-100 border border-slate-200">
+          <div className="grid grid-cols-2 gap-1 p-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-800">
             <button
               type="button"
               onClick={() => setSourceKind('pdf')}
               aria-pressed={sourceKind === 'pdf'}
               className={`py-2 px-3 rounded text-[13px] font-medium whitespace-nowrap ${
                 sourceKind === 'pdf'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               {t(locale, 'ocrSourcePdf')}
@@ -254,8 +254,8 @@ export function OcrStudio({
               aria-pressed={sourceKind === 'image'}
               className={`py-2 px-3 rounded text-[13px] font-medium whitespace-nowrap ${
                 sourceKind === 'image'
-                  ? 'bg-white text-slate-900 shadow-xs'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
               {t(locale, 'ocrSourceImage')}
@@ -267,7 +267,7 @@ export function OcrStudio({
               <div>
                 <label
                   htmlFor="ocr-pdf-select"
-                  className="block text-[12.5px] font-medium text-slate-700 mb-1"
+                  className="block text-[12.5px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                 >
                   {t(locale, 'selectDocumentLabel')}
                 </label>
@@ -276,7 +276,7 @@ export function OcrStudio({
                   value={activeFile?.id ?? ''}
                   onChange={(e) => onSelectFile(e.target.value)}
                   disabled={files.length === 0}
-                  className="w-full pl-3 pr-7 py-2 text-[13.5px] rounded-md border border-slate-300 bg-white text-slate-900 focus:border-[#C83228] focus:outline-none"
+                  className="w-full pl-3 pr-7 py-2 text-[13.5px] rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:border-[#C83228] focus:outline-none"
                 >
                   {files.map((file) => (
                     <option key={file.id} value={file.id}>
@@ -289,7 +289,7 @@ export function OcrStudio({
               <div>
                 <label
                   htmlFor="ocr-engine-select"
-                  className="block text-[12.5px] font-medium text-slate-700 mb-1"
+                  className="block text-[12.5px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                 >
                   {t(locale, 'ocrEngineLabel')}
                 </label>
@@ -299,7 +299,7 @@ export function OcrStudio({
                   onChange={(e) =>
                     setEngineMode(e.target.value as 'fast' | 'optical')
                   }
-                  className="w-full pl-3 pr-7 py-2 text-[13.5px] rounded-md border border-slate-300 bg-white text-slate-900 focus:border-[#C83228] focus:outline-none"
+                  className="w-full pl-3 pr-7 py-2 text-[13.5px] rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:border-[#C83228] focus:outline-none"
                 >
                   <option value="fast">{t(locale, 'ocrEngineFastPdf')}</option>
                   <option value="optical">{t(locale, 'ocrEngineOptical')}</option>
@@ -310,7 +310,7 @@ export function OcrStudio({
                 <div>
                   <label
                     htmlFor="ocr-scope-select"
-                    className="block text-[12.5px] font-medium text-slate-700 mb-1"
+                    className="block text-[12.5px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                   >
                     {t(locale, 'colPages')}
                   </label>
@@ -320,7 +320,7 @@ export function OcrStudio({
                     onChange={(e) =>
                       setPageScope(e.target.value as 'all' | 'single')
                     }
-                    className="w-full pl-3 pr-7 py-2 text-[13.5px] rounded-md border border-slate-300 bg-white text-slate-900"
+                    className="w-full pl-3 pr-7 py-2 text-[13.5px] rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100"
                   >
                     <option value="all">{t(locale, 'ocrPageScopeAll')}</option>
                     <option value="single">{t(locale, 'ocrPageScopeSingle')}</option>
@@ -331,7 +331,7 @@ export function OcrStudio({
                   <div>
                     <label
                       htmlFor="ocr-page-num"
-                      className="block text-[12.5px] font-medium text-slate-700 mb-1"
+                      className="block text-[12.5px] font-medium text-slate-700 dark:text-slate-300 mb-1"
                     >
                       {t(locale, 'ocrPageNumberLabel')}
                     </label>
@@ -344,7 +344,7 @@ export function OcrStudio({
                       onChange={(e) =>
                         setSpecificPage(Math.max(1, Number(e.target.value) || 1))
                       }
-                      className="w-full px-3 py-2 text-[13.5px] font-mono tabular-nums rounded-md border border-slate-300"
+                      className="w-full px-3 py-2 text-[13.5px] font-mono tabular-nums rounded-md border border-slate-300 dark:border-slate-700"
                     />
                   </div>
                 )}
@@ -355,16 +355,16 @@ export function OcrStudio({
               <button
                 type="button"
                 onClick={() => imageInputRef.current?.click()}
-                className="w-full px-4 py-6 rounded-lg border border-dashed border-slate-300 bg-slate-50/70 hover:bg-slate-100/70 flex flex-col items-center gap-2 text-center"
+                className="w-full px-4 py-6 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-800/50 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 flex flex-col items-center gap-2 text-center"
               >
-                <ImageIcon className="w-6 h-6 text-slate-500" aria-hidden="true" />
-                <span className="text-[13.5px] font-medium text-slate-800">
+                <ImageIcon className="w-6 h-6 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                <span className="text-[13.5px] font-medium text-slate-800 dark:text-slate-200">
                   {uploadedImageName || t(locale, 'ocrUploadImageLabel')}
                 </span>
               </button>
 
               {uploadedImageUrl && (
-                <div className="border border-slate-200 rounded-md overflow-hidden bg-slate-50 max-h-[180px] flex items-center justify-center">
+                <div className="border border-slate-200 dark:border-slate-800 rounded-md overflow-hidden bg-slate-50 dark:bg-slate-800/60 max-h-[180px] flex items-center justify-center">
                   <img
                     src={uploadedImageUrl}
                     alt={uploadedImageName}
@@ -380,7 +380,7 @@ export function OcrStudio({
           <div>
             <label
               htmlFor="ocr-lang-select"
-              className="block text-[12.5px] font-medium text-slate-700 mb-1"
+              className="block text-[12.5px] font-medium text-slate-700 dark:text-slate-300 mb-1"
             >
               {t(locale, 'ocrLanguageLabel')}
             </label>
@@ -388,7 +388,7 @@ export function OcrStudio({
               id="ocr-lang-select"
               value={ocrLang}
               onChange={(e) => setOcrLang(e.target.value as OcrLanguageCode)}
-              className="w-full pl-3 pr-7 py-2 text-[13.5px] rounded-md border border-slate-300 bg-white text-slate-900 focus:border-[#C83228] focus:outline-none"
+              className="w-full pl-3 pr-7 py-2 text-[13.5px] rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 focus:border-[#C83228] focus:outline-none"
             >
               <option value="por">Português (PT-BR / por)</option>
               <option value="eng">English (EN-US / eng)</option>
@@ -398,13 +398,13 @@ export function OcrStudio({
 
           {running && (
             <div className="space-y-1.5">
-              <div className="h-2 rounded-full bg-slate-200 overflow-hidden">
+              <div className="h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                 <div
                   className="h-full bg-[#C83228] transition-all duration-150"
                   style={{ width: `${Math.max(8, progress)}%` }}
                 />
               </div>
-              <p className="text-[12px] font-mono tabular-nums text-slate-600">
+              <p className="text-[12px] font-mono tabular-nums text-slate-600 dark:text-slate-400">
                 {t(locale, 'ocrRunning', { progress })}
               </p>
             </div>
@@ -426,16 +426,16 @@ export function OcrStudio({
         </section>
 
         {/* Right: Editable Recognized Text Output & Export */}
-        <section className="lg:col-span-7 bg-white border border-slate-200 rounded-lg overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-3">
-            <h2 className="text-[15px] font-semibold text-slate-900">
+        <section className="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+            <h2 className="text-[15px] font-semibold text-slate-900 dark:text-slate-100">
               {t(locale, 'ocrResultHeading')}
             </h2>
             <button
               type="button"
               onClick={handleCopy}
               disabled={!recognizedText.trim()}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 text-[12.5px] font-medium text-slate-700 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 disabled:opacity-40 text-[12.5px] font-medium text-slate-700 dark:text-slate-300 whitespace-nowrap"
             >
               <Copy className="w-3.5 h-3.5" aria-hidden="true" />
               <span>{t(locale, 'ocrCopyBtn')}</span>
@@ -450,16 +450,16 @@ export function OcrStudio({
               value={recognizedText}
               onChange={(e) => setRecognizedText(e.target.value)}
               placeholder={t(locale, 'ocrResultPlaceholder')}
-              className="w-full px-3.5 py-3 text-[13.5px] leading-relaxed font-mono rounded-md border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:border-[#C83228] focus:outline-none"
+              className="w-full px-3.5 py-3 text-[13.5px] leading-relaxed font-mono rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:border-[#C83228] focus:outline-none"
             />
           </div>
 
-          <div className="px-5 py-4 border-t border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-end gap-2.5">
+          <div className="px-5 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/50 flex flex-wrap items-center justify-end gap-2.5">
             <button
               type="button"
               onClick={handleSendToDocx}
               disabled={!recognizedText.trim()}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-45 text-slate-800 text-[13.5px] font-medium whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 disabled:opacity-45 text-slate-800 dark:text-slate-200 text-[13.5px] font-medium whitespace-nowrap"
             >
               <FileText className="w-4 h-4" aria-hidden="true" />
               <span>{t(locale, 'ocrSendToDocxBtn')}</span>
@@ -469,7 +469,7 @@ export function OcrStudio({
               type="button"
               onClick={handleSaveSearchablePdf}
               disabled={!recognizedText.trim()}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-slate-900 hover:bg-slate-800 disabled:opacity-45 text-white text-[13.5px] font-medium whitespace-nowrap"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white disabled:opacity-45 text-white dark:text-slate-900 text-[13.5px] font-medium whitespace-nowrap"
             >
               <FileDown className="w-4 h-4" aria-hidden="true" />
               <span>{t(locale, 'ocrSavePdfBtn')}</span>
